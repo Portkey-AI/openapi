@@ -104,6 +104,18 @@ tags:
     description: Create and manage workspaces.
   - name: Workspaces > Members
     description: Create and manage workspace members.
+  - name: Organisation Settings
+    description: Retrieve and update organisation settings.
+  - name: Organisation Auth Settings
+    description: Manage organisation sign-in and JWT settings.
+  - name: Organisation SCIM
+    description: Manage organisation SCIM settings and SCIM group mappings.
+  - name: Organisation Email Domains
+    description: Manage and verify organisation email domains.
+  - name: Organisation Security Settings
+    description: Manage organisation permissions, data plane security and encryption settings.
+  - name: Organisation Enforcements
+    description: Manage organisation-wide enforcements.
   - name: MCP Integrations
     description: Create, List, Retrieve, Update, and Delete MCP Integrations.
   - name: MCP Integrations > Workspaces
@@ -16683,6 +16695,3923 @@ paths:
             curl -X DELETE SELF_HOSTED_CONTROL_PLANE_URL/scim/workspaces/MAPPING_ID \
             -H "x-portkey-api-key: PORTKEY_API_KEY"
 
+  /admin/organisation/settings:
+    servers: *ControlPlaneServers
+    get:
+      tags:
+        - "Organisation Settings"
+      summary: "Retrieve Organisation Settings"
+      description: |
+        Retrieve the organisation's display name, timezone and dashboard gateway URLs.
+
+        Requires an organisation API key with the `organisation_settings.read` scope.
+      responses:
+        "200":
+          description: "OK"
+          content:
+            "application/json":
+              schema:
+                type: "object"
+                required:
+                  - "object"
+                  - "name"
+                  - "timezone_id"
+                  - "dashboard_gateway_url"
+                  - "dashboard_mcp_gateway_url"
+                properties:
+                  object:
+                    type: "string"
+                    enum:
+                      - "organisation_settings"
+                  name:
+                    type: "string"
+                    nullable: true
+                  timezone_id:
+                    type: "integer"
+                    nullable: true
+                  dashboard_gateway_url:
+                    type: "string"
+                    nullable: true
+                  dashboard_mcp_gateway_url:
+                    type: "string"
+                    nullable: true
+        "401":
+          description: "Missing or invalid API key."
+          content:
+            "application/json":
+              schema:
+                "$ref": "#/components/schemas/AdminOrganisationError"
+        "403":
+          description: "The API key lacks the required scope, or the plan does not include the feature."
+          content:
+            "application/json":
+              schema:
+                "$ref": "#/components/schemas/AdminOrganisationError"
+        "404":
+          description: "Not found."
+          content:
+            "application/json":
+              schema:
+                "$ref": "#/components/schemas/AdminOrganisationError"
+        "500":
+          description: "Server error."
+          content:
+            "application/json":
+              schema:
+                "$ref": "#/components/schemas/AdminOrganisationError"
+      x-code-samples:
+        - lang: "curl"
+          label: "Default"
+          source: |
+            curl -X GET https://api.portkey.ai/v1/admin/organisation/settings \
+            -H "x-portkey-api-key: PORTKEY_API_KEY"
+        - lang: "curl"
+          label: "Self-Hosted"
+          source: |
+            curl -X GET SELF_HOSTED_CONTROL_PLANE_URL/admin/organisation/settings \
+            -H "x-portkey-api-key: PORTKEY_API_KEY"
+    put:
+      tags:
+        - "Organisation Settings"
+      summary: "Update Organisation Settings"
+      description: |
+        Update one or more organisation settings. Only the fields you send are changed, and at least one field is required.
+
+        Requires an organisation API key with the `organisation_settings.update` scope.
+      requestBody:
+        required: true
+        content:
+          "application/json":
+            schema:
+              type: "object"
+              properties:
+                name:
+                  type: "string"
+                  maxLength: 100
+                  description: "Organisation display name (max 100 characters)."
+                timezone_id:
+                  type: "integer"
+                  description: "Timezone identifier for the organisation."
+                dashboard_gateway_url:
+                  type: "string"
+                  format: "uri"
+                  description: "Gateway URL used by the dashboard. Must be a valid URL; send `null` to clear."
+                  nullable: true
+                dashboard_mcp_gateway_url:
+                  type: "string"
+                  format: "uri"
+                  description: "MCP gateway URL used by the dashboard. Must be a valid URL; send `null` to clear."
+                  nullable: true
+            example:
+              name: "Acme Corp"
+              timezone_id: 1
+      responses:
+        "200":
+          description: "OK"
+          content:
+            "application/json":
+              schema:
+                type: "object"
+                required:
+                  - "object"
+                  - "name"
+                  - "timezone_id"
+                  - "dashboard_gateway_url"
+                  - "dashboard_mcp_gateway_url"
+                properties:
+                  object:
+                    type: "string"
+                    enum:
+                      - "organisation_settings"
+                  name:
+                    type: "string"
+                    nullable: true
+                  timezone_id:
+                    type: "integer"
+                    nullable: true
+                  dashboard_gateway_url:
+                    type: "string"
+                    nullable: true
+                  dashboard_mcp_gateway_url:
+                    type: "string"
+                    nullable: true
+        "400":
+          description: "Invalid request."
+          content:
+            "application/json":
+              schema:
+                "$ref": "#/components/schemas/AdminOrganisationError"
+        "401":
+          description: "Missing or invalid API key."
+          content:
+            "application/json":
+              schema:
+                "$ref": "#/components/schemas/AdminOrganisationError"
+        "403":
+          description: "The API key lacks the required scope, or the plan does not include the feature."
+          content:
+            "application/json":
+              schema:
+                "$ref": "#/components/schemas/AdminOrganisationError"
+        "404":
+          description: "Not found."
+          content:
+            "application/json":
+              schema:
+                "$ref": "#/components/schemas/AdminOrganisationError"
+        "500":
+          description: "Server error."
+          content:
+            "application/json":
+              schema:
+                "$ref": "#/components/schemas/AdminOrganisationError"
+      x-code-samples:
+        - lang: "curl"
+          label: "Default"
+          source: |
+            curl -X PUT https://api.portkey.ai/v1/admin/organisation/settings \
+            -H "x-portkey-api-key: PORTKEY_API_KEY" \
+            -H "Content-Type: application/json" \
+            -d '{
+                "name": "Acme Corp",
+                "timezone_id": 1
+            }'
+        - lang: "curl"
+          label: "Self-Hosted"
+          source: |
+            curl -X PUT SELF_HOSTED_CONTROL_PLANE_URL/admin/organisation/settings \
+            -H "x-portkey-api-key: PORTKEY_API_KEY" \
+            -H "Content-Type: application/json" \
+            -d '{
+                "name": "Acme Corp",
+                "timezone_id": 1
+            }'
+
+  /admin/organisation/auth-settings:
+    servers: *ControlPlaneServers
+    get:
+      tags:
+        - "Organisation Auth Settings"
+      summary: "Retrieve Organisation Auth Settings"
+      description: |
+        Retrieve sign-in settings for the organisation: email and social sign-in, SSO, OAuth group pattern and session settings. The SCIM token is never returned and the SSO client secret is masked.
+
+        Requires an organisation API key with the `organisation_auth.read` scope.
+      responses:
+        "200":
+          description: "OK"
+          content:
+            "application/json":
+              schema:
+                type: "object"
+                required:
+                  - "object"
+                  - "is_email_enabled"
+                  - "is_social_enabled"
+                  - "is_sso_enabled"
+                  - "disable_auto_provision_user"
+                  - "oauth_pattern"
+                  - "session_settings"
+                  - "sso_settings"
+                properties:
+                  object:
+                    type: "string"
+                    enum:
+                      - "organisation_auth_settings"
+                  is_email_enabled:
+                    type: "integer"
+                    enum:
+                      - 0
+                      - 1
+                      - null
+                    description: "Accepts true/false on write; always returned as 0/1 (null if never set)."
+                    nullable: true
+                  is_social_enabled:
+                    type: "integer"
+                    enum:
+                      - 0
+                      - 1
+                      - null
+                    description: "Accepts true/false on write; always returned as 0/1 (null if never set)."
+                    nullable: true
+                  is_sso_enabled:
+                    type: "integer"
+                    enum:
+                      - 0
+                      - 1
+                      - null
+                    description: "Accepts true/false on write; always returned as 0/1 (null if never set)."
+                    nullable: true
+                  disable_auto_provision_user:
+                    type: "integer"
+                    enum:
+                      - 0
+                      - 1
+                      - null
+                    description: "Accepts true/false on write; always returned as 0/1 (null if never set)."
+                    nullable: true
+                  oauth_pattern:
+                    type: "string"
+                    nullable: true
+                  session_settings:
+                    type: "object"
+                    nullable: true
+                  sso_settings:
+                    type: "object"
+                    required:
+                      - "issuer_url"
+                      - "client_id"
+                      - "client_secret_configured"
+                      - "status"
+                    properties:
+                      issuer_url:
+                        type: "string"
+                        nullable: true
+                      client_id:
+                        type: "string"
+                        nullable: true
+                      client_secret:
+                        type: "string"
+                        description: "Masked. The stored secret is never returned; use `client_secret_configured` to check whether one is set."
+                        nullable: true
+                      client_secret_configured:
+                        type: "boolean"
+                      type:
+                        type: "string"
+                        nullable: true
+                      token_endpoint_auth_method:
+                        type: "string"
+                        nullable: true
+                      metadata_xml:
+                        type: "string"
+                        nullable: true
+                      status:
+                        type: "string"
+                        nullable: true
+                      last_updated_at:
+                        type: "string"
+                        format: "date-time"
+                    nullable: true
+        "401":
+          description: "Missing or invalid API key."
+          content:
+            "application/json":
+              schema:
+                "$ref": "#/components/schemas/AdminOrganisationError"
+        "403":
+          description: "The API key lacks the required scope, or the plan does not include the feature."
+          content:
+            "application/json":
+              schema:
+                "$ref": "#/components/schemas/AdminOrganisationError"
+        "404":
+          description: "Not found."
+          content:
+            "application/json":
+              schema:
+                "$ref": "#/components/schemas/AdminOrganisationError"
+        "500":
+          description: "Server error."
+          content:
+            "application/json":
+              schema:
+                "$ref": "#/components/schemas/AdminOrganisationError"
+      x-code-samples:
+        - lang: "curl"
+          label: "Default"
+          source: |
+            curl -X GET https://api.portkey.ai/v1/admin/organisation/auth-settings \
+            -H "x-portkey-api-key: PORTKEY_API_KEY"
+        - lang: "curl"
+          label: "Self-Hosted"
+          source: |
+            curl -X GET SELF_HOSTED_CONTROL_PLANE_URL/admin/organisation/auth-settings \
+            -H "x-portkey-api-key: PORTKEY_API_KEY"
+    put:
+      tags:
+        - "Organisation Auth Settings"
+      summary: "Update Organisation Auth Settings"
+      description: |
+        Update sign-in settings. Only the fields you send are changed, and at least one field is required.
+
+        Requires an organisation API key with the `organisation_auth.update` scope.
+      requestBody:
+        required: true
+        content:
+          "application/json":
+            schema:
+              type: "object"
+              properties:
+                is_email_enabled:
+                  type: "boolean"
+                  description: "Enable email sign-in."
+                is_social_enabled:
+                  type: "boolean"
+                  description: "Enable social sign-in."
+                is_sso_enabled:
+                  type: "boolean"
+                  description: "Enable SSO sign-in."
+                disable_auto_provision_user:
+                  type: "boolean"
+                  description: "Disable automatic user provisioning on first sign-in."
+                oauth_pattern:
+                  type: "string"
+                  description: "OAuth group provisioning pattern."
+                  nullable: true
+                session_settings:
+                  type: "object"
+                  description: "Session settings object."
+                  nullable: true
+                sso_settings:
+                  type: "object"
+                  properties:
+                    type:
+                      type: "string"
+                      enum:
+                        - "oidc"
+                        - "saml"
+                      description: "SSO protocol."
+                    issuer_url:
+                      type: "string"
+                    client_id:
+                      type: "string"
+                    client_secret:
+                      type: "string"
+                      description: "OIDC client secret. Write-only."
+                    token_endpoint_auth_method:
+                      type: "string"
+                    metadata_xml:
+                      type: "string"
+                      description: "SAML metadata document."
+                    jwks:
+                      type: "object"
+                      description: "Client key set used for `private_key_jwt` authentication."
+                  description: "SSO provider configuration. `oidc_settings` is accepted as a deprecated alias for this field; send only one of the two."
+                  nullable: true
+            example:
+              is_email_enabled: true
+              is_social_enabled: true
+      responses:
+        "200":
+          description: "OK"
+          content:
+            "application/json":
+              schema:
+                type: "object"
+                required:
+                  - "object"
+                  - "is_email_enabled"
+                  - "is_social_enabled"
+                  - "is_sso_enabled"
+                  - "disable_auto_provision_user"
+                  - "oauth_pattern"
+                  - "session_settings"
+                properties:
+                  object:
+                    type: "string"
+                    enum:
+                      - "organisation_auth_settings"
+                  is_email_enabled:
+                    type: "integer"
+                    enum:
+                      - 0
+                      - 1
+                      - null
+                    description: "Accepts true/false on write; always returned as 0/1 (null if never set)."
+                    nullable: true
+                  is_social_enabled:
+                    type: "integer"
+                    enum:
+                      - 0
+                      - 1
+                      - null
+                    description: "Accepts true/false on write; always returned as 0/1 (null if never set)."
+                    nullable: true
+                  is_sso_enabled:
+                    type: "integer"
+                    enum:
+                      - 0
+                      - 1
+                      - null
+                    description: "Accepts true/false on write; always returned as 0/1 (null if never set)."
+                    nullable: true
+                  disable_auto_provision_user:
+                    type: "integer"
+                    enum:
+                      - 0
+                      - 1
+                      - null
+                    description: "Accepts true/false on write; always returned as 0/1 (null if never set)."
+                    nullable: true
+                  oauth_pattern:
+                    type: "string"
+                    nullable: true
+                  session_settings:
+                    type: "object"
+                    nullable: true
+        "400":
+          description: "Invalid request."
+          content:
+            "application/json":
+              schema:
+                "$ref": "#/components/schemas/AdminOrganisationError"
+        "401":
+          description: "Missing or invalid API key."
+          content:
+            "application/json":
+              schema:
+                "$ref": "#/components/schemas/AdminOrganisationError"
+        "403":
+          description: "The API key lacks the required scope, or the plan does not include the feature."
+          content:
+            "application/json":
+              schema:
+                "$ref": "#/components/schemas/AdminOrganisationError"
+        "404":
+          description: "Not found."
+          content:
+            "application/json":
+              schema:
+                "$ref": "#/components/schemas/AdminOrganisationError"
+        "500":
+          description: "Server error."
+          content:
+            "application/json":
+              schema:
+                "$ref": "#/components/schemas/AdminOrganisationError"
+      x-code-samples:
+        - lang: "curl"
+          label: "Default"
+          source: |
+            curl -X PUT https://api.portkey.ai/v1/admin/organisation/auth-settings \
+            -H "x-portkey-api-key: PORTKEY_API_KEY" \
+            -H "Content-Type: application/json" \
+            -d '{
+                "is_email_enabled": true,
+                "is_social_enabled": true
+            }'
+        - lang: "curl"
+          label: "Self-Hosted"
+          source: |
+            curl -X PUT SELF_HOSTED_CONTROL_PLANE_URL/admin/organisation/auth-settings \
+            -H "x-portkey-api-key: PORTKEY_API_KEY" \
+            -H "Content-Type: application/json" \
+            -d '{
+                "is_email_enabled": true,
+                "is_social_enabled": true
+            }'
+
+  /admin/organisation/auth-settings/jwt:
+    servers: *ControlPlaneServers
+    get:
+      tags:
+        - "Organisation Auth Settings"
+      summary: "Retrieve JWT Settings"
+      description: |
+        Retrieve the JWKS URL and inline JWKS used to verify JWT bearer tokens.
+
+        Requires an organisation API key with the `organisation_auth.read` scope.
+      responses:
+        "200":
+          description: "OK"
+          content:
+            "application/json":
+              schema:
+                type: "object"
+                required:
+                  - "object"
+                  - "jwks_url"
+                  - "jwks"
+                properties:
+                  object:
+                    type: "string"
+                    enum:
+                      - "organisation_jwt_settings"
+                  jwks_url:
+                    type: "string"
+                    nullable: true
+                  jwks:
+                    type: "object"
+                    properties:
+                      keys:
+                        type: "array"
+                        items:
+                          type: "object"
+                    nullable: true
+        "401":
+          description: "Missing or invalid API key."
+          content:
+            "application/json":
+              schema:
+                "$ref": "#/components/schemas/AdminOrganisationError"
+        "403":
+          description: "The API key lacks the required scope, or the plan does not include the feature."
+          content:
+            "application/json":
+              schema:
+                "$ref": "#/components/schemas/AdminOrganisationError"
+        "404":
+          description: "Not found."
+          content:
+            "application/json":
+              schema:
+                "$ref": "#/components/schemas/AdminOrganisationError"
+        "500":
+          description: "Server error."
+          content:
+            "application/json":
+              schema:
+                "$ref": "#/components/schemas/AdminOrganisationError"
+      x-code-samples:
+        - lang: "curl"
+          label: "Default"
+          source: |
+            curl -X GET https://api.portkey.ai/v1/admin/organisation/auth-settings/jwt \
+            -H "x-portkey-api-key: PORTKEY_API_KEY"
+        - lang: "curl"
+          label: "Self-Hosted"
+          source: |
+            curl -X GET SELF_HOSTED_CONTROL_PLANE_URL/admin/organisation/auth-settings/jwt \
+            -H "x-portkey-api-key: PORTKEY_API_KEY"
+    put:
+      tags:
+        - "Organisation Auth Settings"
+      summary: "Update JWT Settings"
+      description: |
+        Configure how JWT bearer tokens are verified, using either a remote JWKS URL or an inline public JWKS. At least one of `jwks_url` or `jwks` is required.
+
+        Available on plans that include JWT authentication.
+
+        Requires an organisation API key with the `organisation_auth.update` scope.
+      requestBody:
+        required: true
+        content:
+          "application/json":
+            schema:
+              type: "object"
+              properties:
+                jwks_url:
+                  type: "string"
+                  description: "HTTPS URL of a remote JWKS endpoint."
+                  nullable: true
+                jwks:
+                  type: "object"
+                  description: "Inline JWKS document. Must contain only public keys, including at least one RS256 key. Send `null` to clear."
+                  nullable: true
+            example:
+              jwks_url: "https://idp.example.com/.well-known/jwks.json"
+      responses:
+        "200":
+          description: "OK"
+          content:
+            "application/json":
+              schema:
+                type: "object"
+                required:
+                  - "object"
+                  - "jwks_url"
+                  - "jwks"
+                properties:
+                  object:
+                    type: "string"
+                    enum:
+                      - "organisation_jwt_settings"
+                  jwks_url:
+                    type: "string"
+                    nullable: true
+                  jwks:
+                    type: "object"
+                    properties:
+                      keys:
+                        type: "array"
+                        items:
+                          type: "object"
+                    nullable: true
+        "400":
+          description: "Invalid request."
+          content:
+            "application/json":
+              schema:
+                "$ref": "#/components/schemas/AdminOrganisationError"
+        "401":
+          description: "Missing or invalid API key."
+          content:
+            "application/json":
+              schema:
+                "$ref": "#/components/schemas/AdminOrganisationError"
+        "403":
+          description: "The API key lacks the required scope, or the plan does not include the feature."
+          content:
+            "application/json":
+              schema:
+                "$ref": "#/components/schemas/AdminOrganisationError"
+        "404":
+          description: "Not found."
+          content:
+            "application/json":
+              schema:
+                "$ref": "#/components/schemas/AdminOrganisationError"
+        "500":
+          description: "Server error."
+          content:
+            "application/json":
+              schema:
+                "$ref": "#/components/schemas/AdminOrganisationError"
+      x-code-samples:
+        - lang: "curl"
+          label: "Default"
+          source: |
+            curl -X PUT https://api.portkey.ai/v1/admin/organisation/auth-settings/jwt \
+            -H "x-portkey-api-key: PORTKEY_API_KEY" \
+            -H "Content-Type: application/json" \
+            -d '{
+                "jwks_url": "https://idp.example.com/.well-known/jwks.json"
+            }'
+        - lang: "curl"
+          label: "Self-Hosted"
+          source: |
+            curl -X PUT SELF_HOSTED_CONTROL_PLANE_URL/admin/organisation/auth-settings/jwt \
+            -H "x-portkey-api-key: PORTKEY_API_KEY" \
+            -H "Content-Type: application/json" \
+            -d '{
+                "jwks_url": "https://idp.example.com/.well-known/jwks.json"
+            }'
+
+  /admin/organisation/auth-settings/scim:
+    servers: *ControlPlaneServers
+    get:
+      tags:
+        - "Organisation SCIM"
+      summary: "Retrieve SCIM Settings"
+      description: |
+        Retrieve SCIM provisioning configuration. The SCIM token is never returned.
+
+        Requires an organisation API key with the `organisation_auth.read` scope.
+      responses:
+        "200":
+          description: "OK"
+          content:
+            "application/json":
+              schema:
+                type: "object"
+                required:
+                  - "object"
+                  - "scim_enabled"
+                  - "scim_settings"
+                  - "use_only_scim"
+                  - "use_only_scim_org"
+                properties:
+                  object:
+                    type: "string"
+                    enum:
+                      - "organisation_scim_settings"
+                  scim_enabled:
+                    type: "boolean"
+                  scim_settings:
+                    type: "object"
+                    properties:
+                      workspace_prefix:
+                        type: "string"
+                      role_separator:
+                        type: "string"
+                      group_based_user_provisioning:
+                        type: "boolean"
+                      skip_scim_get_audit_logs:
+                        type: "boolean"
+                    nullable: true
+                  use_only_scim:
+                    description: "Stored as 0/1."
+                    oneOf:
+                      - type: "integer"
+                      - type: "boolean"
+                  use_only_scim_org:
+                    description: "Stored as 0/1."
+                    oneOf:
+                      - type: "integer"
+                      - type: "boolean"
+        "401":
+          description: "Missing or invalid API key."
+          content:
+            "application/json":
+              schema:
+                "$ref": "#/components/schemas/AdminOrganisationError"
+        "403":
+          description: "The API key lacks the required scope, or the plan does not include the feature."
+          content:
+            "application/json":
+              schema:
+                "$ref": "#/components/schemas/AdminOrganisationError"
+        "404":
+          description: "Not found."
+          content:
+            "application/json":
+              schema:
+                "$ref": "#/components/schemas/AdminOrganisationError"
+        "500":
+          description: "Server error."
+          content:
+            "application/json":
+              schema:
+                "$ref": "#/components/schemas/AdminOrganisationError"
+      x-code-samples:
+        - lang: "curl"
+          label: "Default"
+          source: |
+            curl -X GET https://api.portkey.ai/v1/admin/organisation/auth-settings/scim \
+            -H "x-portkey-api-key: PORTKEY_API_KEY"
+        - lang: "curl"
+          label: "Self-Hosted"
+          source: |
+            curl -X GET SELF_HOSTED_CONTROL_PLANE_URL/admin/organisation/auth-settings/scim \
+            -H "x-portkey-api-key: PORTKEY_API_KEY"
+    put:
+      tags:
+        - "Organisation SCIM"
+      summary: "Update SCIM Settings"
+      description: |
+        Enable or disable SCIM, configure how SCIM groups map onto workspaces, and restrict sign-in to SCIM-provisioned users. At least one field is required.
+
+        Enabling SCIM generates a token that is returned **once** in this response. Disabling SCIM revokes the token and clears the SCIM-only restrictions.
+
+        Available on plans that include SCIM.
+
+        Requires an organisation API key with the `organisation_auth.update` scope.
+      requestBody:
+        required: true
+        content:
+          "application/json":
+            schema:
+              type: "object"
+              properties:
+                scim_enabled:
+                  type: "boolean"
+                  description: "Enable or disable SCIM."
+                scim_settings:
+                  type: "object"
+                  description: "Workspace prefix and role separator used to map SCIM groups onto workspaces."
+                  nullable: true
+                use_only_scim:
+                  type: "boolean"
+                  description: "Restrict sign-in to SCIM-provisioned users. SCIM must be enabled, either already or in the same request."
+                use_only_scim_org:
+                  type: "boolean"
+                  description: "Organisation-level SCIM-only sign-in restriction."
+            example:
+              scim_enabled: true
+      responses:
+        "200":
+          description: "OK"
+          content:
+            "application/json":
+              schema:
+                type: "object"
+                required:
+                  - "object"
+                  - "scim_enabled"
+                  - "scim_settings"
+                  - "use_only_scim"
+                  - "use_only_scim_org"
+                properties:
+                  object:
+                    type: "string"
+                    enum:
+                      - "organisation_scim_settings"
+                  scim_enabled:
+                    type: "boolean"
+                  scim_settings:
+                    type: "object"
+                    properties:
+                      workspace_prefix:
+                        type: "string"
+                      role_separator:
+                        type: "string"
+                      group_based_user_provisioning:
+                        type: "boolean"
+                      skip_scim_get_audit_logs:
+                        type: "boolean"
+                    nullable: true
+                  use_only_scim:
+                    description: "Stored as 0/1."
+                    oneOf:
+                      - type: "integer"
+                      - type: "boolean"
+                  use_only_scim_org:
+                    description: "Stored as 0/1."
+                    oneOf:
+                      - type: "integer"
+                      - type: "boolean"
+                  scim_token:
+                    type: "string"
+                    description: "SCIM bearer token. Returned only once, in the response that enables SCIM; store it securely."
+        "400":
+          description: "Invalid request."
+          content:
+            "application/json":
+              schema:
+                "$ref": "#/components/schemas/AdminOrganisationError"
+        "401":
+          description: "Missing or invalid API key."
+          content:
+            "application/json":
+              schema:
+                "$ref": "#/components/schemas/AdminOrganisationError"
+        "403":
+          description: "The API key lacks the required scope, or the plan does not include the feature."
+          content:
+            "application/json":
+              schema:
+                "$ref": "#/components/schemas/AdminOrganisationError"
+        "404":
+          description: "Not found."
+          content:
+            "application/json":
+              schema:
+                "$ref": "#/components/schemas/AdminOrganisationError"
+        "500":
+          description: "Server error."
+          content:
+            "application/json":
+              schema:
+                "$ref": "#/components/schemas/AdminOrganisationError"
+      x-code-samples:
+        - lang: "curl"
+          label: "Default"
+          source: |
+            curl -X PUT https://api.portkey.ai/v1/admin/organisation/auth-settings/scim \
+            -H "x-portkey-api-key: PORTKEY_API_KEY" \
+            -H "Content-Type: application/json" \
+            -d '{
+                "scim_enabled": true
+            }'
+        - lang: "curl"
+          label: "Self-Hosted"
+          source: |
+            curl -X PUT SELF_HOSTED_CONTROL_PLANE_URL/admin/organisation/auth-settings/scim \
+            -H "x-portkey-api-key: PORTKEY_API_KEY" \
+            -H "Content-Type: application/json" \
+            -d '{
+                "scim_enabled": true
+            }'
+
+  /admin/organisation/auth-settings/scim/mappings:
+    servers: *ControlPlaneServers
+    get:
+      tags:
+        - "Organisation SCIM"
+      summary: "List SCIM Group Mappings"
+      description: |
+        List SCIM group to workspace role mappings. The response is paginated.
+
+        Requires an organisation API key with the `organisation_auth.read` scope.
+      parameters:
+        - name: "page"
+          in: "query"
+          required: false
+          description: "Zero-indexed page number."
+          schema:
+            type: "integer"
+            minimum: 0
+        - name: "page_size"
+          in: "query"
+          required: false
+          description: "Number of items per page."
+          schema:
+            type: "integer"
+            minimum: 1
+            maximum: 1000
+        - name: "workspace_id"
+          in: "query"
+          required: false
+          description: "Filter by workspace."
+          schema:
+            type: "string"
+        - name: "scim_group_id"
+          in: "query"
+          required: false
+          description: "Filter by SCIM group."
+          schema:
+            type: "string"
+            format: "uuid"
+        - name: "role"
+          in: "query"
+          required: false
+          description: "Filter by role."
+          schema:
+            type: "string"
+            enum:
+              - "admin"
+              - "manager"
+              - "member"
+      responses:
+        "200":
+          description: "OK"
+          content:
+            "application/json":
+              schema:
+                type: "object"
+                required:
+                  - "object"
+                  - "mappings"
+                  - "total_count"
+                  - "page"
+                  - "page_size"
+                properties:
+                  object:
+                    type: "string"
+                    enum:
+                      - "organisation_scim_mapping_list"
+                  mappings:
+                    type: "array"
+                    items:
+                      type: "object"
+                      required:
+                        - "id"
+                        - "workspace_id"
+                        - "scim_group"
+                        - "role"
+                        - "scim_group_id"
+                      properties:
+                        id:
+                          type: "string"
+                        workspace_id:
+                          type: "string"
+                        scim_group:
+                          type: "string"
+                          nullable: true
+                        role:
+                          type: "string"
+                          enum:
+                            - "admin"
+                            - "manager"
+                            - "member"
+                        scim_group_id:
+                          type: "string"
+                  total_count:
+                    type: "integer"
+                  page:
+                    type: "integer"
+                  page_size:
+                    type: "integer"
+        "400":
+          description: "Invalid request."
+          content:
+            "application/json":
+              schema:
+                "$ref": "#/components/schemas/AdminOrganisationError"
+        "401":
+          description: "Missing or invalid API key."
+          content:
+            "application/json":
+              schema:
+                "$ref": "#/components/schemas/AdminOrganisationError"
+        "403":
+          description: "The API key lacks the required scope, or the plan does not include the feature."
+          content:
+            "application/json":
+              schema:
+                "$ref": "#/components/schemas/AdminOrganisationError"
+        "404":
+          description: "Not found."
+          content:
+            "application/json":
+              schema:
+                "$ref": "#/components/schemas/AdminOrganisationError"
+        "500":
+          description: "Server error."
+          content:
+            "application/json":
+              schema:
+                "$ref": "#/components/schemas/AdminOrganisationError"
+      x-code-samples:
+        - lang: "curl"
+          label: "Default"
+          source: |
+            curl -X GET https://api.portkey.ai/v1/admin/organisation/auth-settings/scim/mappings \
+            -H "x-portkey-api-key: PORTKEY_API_KEY"
+        - lang: "curl"
+          label: "Self-Hosted"
+          source: |
+            curl -X GET SELF_HOSTED_CONTROL_PLANE_URL/admin/organisation/auth-settings/scim/mappings \
+            -H "x-portkey-api-key: PORTKEY_API_KEY"
+    post:
+      tags:
+        - "Organisation SCIM"
+      summary: "Create SCIM Group Mapping"
+      description: |
+        Map a SCIM group onto a workspace with a role. Provide either `scim_group_id` or `scim_group_name`; a group name that does not exist yet is created. Posting the same mapping again returns the existing mapping.
+
+        Requires an organisation API key with the `organisation_auth.update` scope.
+      requestBody:
+        required: true
+        content:
+          "application/json":
+            schema:
+              type: "object"
+              properties:
+                workspace_id:
+                  type: "string"
+                role:
+                  type: "string"
+                  enum:
+                    - "admin"
+                    - "manager"
+                    - "member"
+                scim_group_id:
+                  type: "string"
+                  format: "uuid"
+                scim_group_name:
+                  type: "string"
+              required:
+                - "workspace_id"
+                - "role"
+            example:
+              workspace_id: "ws-example"
+              role: "member"
+              scim_group_name: "engineering"
+      responses:
+        "200":
+          description: "OK"
+          content:
+            "application/json":
+              schema:
+                type: "object"
+                required:
+                  - "object"
+                  - "id"
+                  - "workspace_id"
+                  - "scim_group"
+                  - "role"
+                  - "scim_group_id"
+                properties:
+                  object:
+                    type: "string"
+                    enum:
+                      - "organisation_scim_mapping"
+                  id:
+                    type: "string"
+                  workspace_id:
+                    type: "string"
+                  scim_group:
+                    type: "string"
+                    nullable: true
+                  role:
+                    type: "string"
+                    enum:
+                      - "admin"
+                      - "manager"
+                      - "member"
+                  scim_group_id:
+                    type: "string"
+        "400":
+          description: "Invalid request."
+          content:
+            "application/json":
+              schema:
+                "$ref": "#/components/schemas/AdminOrganisationError"
+        "401":
+          description: "Missing or invalid API key."
+          content:
+            "application/json":
+              schema:
+                "$ref": "#/components/schemas/AdminOrganisationError"
+        "403":
+          description: "The API key lacks the required scope, or the plan does not include the feature."
+          content:
+            "application/json":
+              schema:
+                "$ref": "#/components/schemas/AdminOrganisationError"
+        "404":
+          description: "Not found."
+          content:
+            "application/json":
+              schema:
+                "$ref": "#/components/schemas/AdminOrganisationError"
+        "500":
+          description: "Server error."
+          content:
+            "application/json":
+              schema:
+                "$ref": "#/components/schemas/AdminOrganisationError"
+      x-code-samples:
+        - lang: "curl"
+          label: "Default"
+          source: |
+            curl -X POST https://api.portkey.ai/v1/admin/organisation/auth-settings/scim/mappings \
+            -H "x-portkey-api-key: PORTKEY_API_KEY" \
+            -H "Content-Type: application/json" \
+            -d '{
+                "workspace_id": "ws-example",
+                "role": "member",
+                "scim_group_name": "engineering"
+            }'
+        - lang: "curl"
+          label: "Self-Hosted"
+          source: |
+            curl -X POST SELF_HOSTED_CONTROL_PLANE_URL/admin/organisation/auth-settings/scim/mappings \
+            -H "x-portkey-api-key: PORTKEY_API_KEY" \
+            -H "Content-Type: application/json" \
+            -d '{
+                "workspace_id": "ws-example",
+                "role": "member",
+                "scim_group_name": "engineering"
+            }'
+
+  /admin/organisation/auth-settings/scim/mappings/{id}:
+    servers: *ControlPlaneServers
+    put:
+      tags:
+        - "Organisation SCIM"
+      summary: "Update SCIM Group Mapping"
+      description: |
+        Change the role granted by an existing SCIM group mapping.
+
+        Requires an organisation API key with the `organisation_auth.update` scope.
+      parameters:
+        - name: "id"
+          in: "path"
+          required: true
+          description: "SCIM group mapping ID."
+          schema:
+            type: "string"
+            format: "uuid"
+      requestBody:
+        required: true
+        content:
+          "application/json":
+            schema:
+              type: "object"
+              properties:
+                role:
+                  type: "string"
+                  enum:
+                    - "admin"
+                    - "manager"
+                    - "member"
+              required:
+                - "role"
+            example:
+              role: "manager"
+      responses:
+        "200":
+          description: "OK"
+          content:
+            "application/json":
+              schema:
+                type: "object"
+                required:
+                  - "object"
+                  - "id"
+                  - "workspace_id"
+                  - "scim_group"
+                  - "role"
+                  - "scim_group_id"
+                properties:
+                  object:
+                    type: "string"
+                    enum:
+                      - "organisation_scim_mapping"
+                  id:
+                    type: "string"
+                  workspace_id:
+                    type: "string"
+                  scim_group:
+                    type: "string"
+                    nullable: true
+                  role:
+                    type: "string"
+                    enum:
+                      - "admin"
+                      - "manager"
+                      - "member"
+                  scim_group_id:
+                    type: "string"
+        "400":
+          description: "Invalid request."
+          content:
+            "application/json":
+              schema:
+                "$ref": "#/components/schemas/AdminOrganisationError"
+        "401":
+          description: "Missing or invalid API key."
+          content:
+            "application/json":
+              schema:
+                "$ref": "#/components/schemas/AdminOrganisationError"
+        "403":
+          description: "The API key lacks the required scope, or the plan does not include the feature."
+          content:
+            "application/json":
+              schema:
+                "$ref": "#/components/schemas/AdminOrganisationError"
+        "404":
+          description: "Not found."
+          content:
+            "application/json":
+              schema:
+                "$ref": "#/components/schemas/AdminOrganisationError"
+        "500":
+          description: "Server error."
+          content:
+            "application/json":
+              schema:
+                "$ref": "#/components/schemas/AdminOrganisationError"
+      x-code-samples:
+        - lang: "curl"
+          label: "Default"
+          source: |
+            curl -X PUT https://api.portkey.ai/v1/admin/organisation/auth-settings/scim/mappings/ID \
+            -H "x-portkey-api-key: PORTKEY_API_KEY" \
+            -H "Content-Type: application/json" \
+            -d '{
+                "role": "manager"
+            }'
+        - lang: "curl"
+          label: "Self-Hosted"
+          source: |
+            curl -X PUT SELF_HOSTED_CONTROL_PLANE_URL/admin/organisation/auth-settings/scim/mappings/ID \
+            -H "x-portkey-api-key: PORTKEY_API_KEY" \
+            -H "Content-Type: application/json" \
+            -d '{
+                "role": "manager"
+            }'
+    delete:
+      tags:
+        - "Organisation SCIM"
+      summary: "Delete SCIM Group Mapping"
+      description: |
+        Delete a SCIM group mapping. Other mappings for the same SCIM group are not affected.
+
+        Requires an organisation API key with the `organisation_auth.update` scope.
+      parameters:
+        - name: "id"
+          in: "path"
+          required: true
+          description: "SCIM group mapping ID."
+          schema:
+            type: "string"
+            format: "uuid"
+      responses:
+        "200":
+          description: "OK"
+          content:
+            "application/json":
+              schema:
+                type: "object"
+        "400":
+          description: "Invalid request."
+          content:
+            "application/json":
+              schema:
+                "$ref": "#/components/schemas/AdminOrganisationError"
+        "401":
+          description: "Missing or invalid API key."
+          content:
+            "application/json":
+              schema:
+                "$ref": "#/components/schemas/AdminOrganisationError"
+        "403":
+          description: "The API key lacks the required scope, or the plan does not include the feature."
+          content:
+            "application/json":
+              schema:
+                "$ref": "#/components/schemas/AdminOrganisationError"
+        "404":
+          description: "Not found."
+          content:
+            "application/json":
+              schema:
+                "$ref": "#/components/schemas/AdminOrganisationError"
+        "500":
+          description: "Server error."
+          content:
+            "application/json":
+              schema:
+                "$ref": "#/components/schemas/AdminOrganisationError"
+      x-code-samples:
+        - lang: "curl"
+          label: "Default"
+          source: |
+            curl -X DELETE https://api.portkey.ai/v1/admin/organisation/auth-settings/scim/mappings/ID \
+            -H "x-portkey-api-key: PORTKEY_API_KEY"
+        - lang: "curl"
+          label: "Self-Hosted"
+          source: |
+            curl -X DELETE SELF_HOSTED_CONTROL_PLANE_URL/admin/organisation/auth-settings/scim/mappings/ID \
+            -H "x-portkey-api-key: PORTKEY_API_KEY"
+
+  /admin/organisation/auth-settings/domains:
+    servers: *ControlPlaneServers
+    get:
+      tags:
+        - "Organisation Email Domains"
+      summary: "List Email Domains"
+      description: |
+        List the organisation's email domains.
+
+        Requires an organisation API key with the `organisation_auth.read` scope.
+      responses:
+        "200":
+          description: "OK"
+          content:
+            "application/json":
+              schema:
+                type: "object"
+                required:
+                  - "object"
+                  - "domains"
+                properties:
+                  object:
+                    type: "string"
+                    enum:
+                      - "organisation_email_domain_list"
+                  domains:
+                    type: "array"
+                    items:
+                      type: "object"
+                      required:
+                        - "id"
+                        - "email_domain"
+                        - "is_auto_signin"
+                        - "is_verified"
+                        - "is_default"
+                        - "allow_subdomains"
+                      properties:
+                        id:
+                          type: "string"
+                        email_domain:
+                          type: "string"
+                        is_auto_signin:
+                          oneOf:
+                            - type: "integer"
+                            - type: "boolean"
+                        is_verified:
+                          oneOf:
+                            - type: "integer"
+                            - type: "boolean"
+                        is_default:
+                          oneOf:
+                            - type: "integer"
+                            - type: "boolean"
+                        allow_subdomains:
+                          oneOf:
+                            - type: "integer"
+                            - type: "boolean"
+                        created_by:
+                          type: "string"
+                          nullable: true
+                        last_updated_at:
+                          type: "string"
+                          format: "date-time"
+        "401":
+          description: "Missing or invalid API key."
+          content:
+            "application/json":
+              schema:
+                "$ref": "#/components/schemas/AdminOrganisationError"
+        "403":
+          description: "The API key lacks the required scope, or the plan does not include the feature."
+          content:
+            "application/json":
+              schema:
+                "$ref": "#/components/schemas/AdminOrganisationError"
+        "404":
+          description: "Not found."
+          content:
+            "application/json":
+              schema:
+                "$ref": "#/components/schemas/AdminOrganisationError"
+        "500":
+          description: "Server error."
+          content:
+            "application/json":
+              schema:
+                "$ref": "#/components/schemas/AdminOrganisationError"
+      x-code-samples:
+        - lang: "curl"
+          label: "Default"
+          source: |
+            curl -X GET https://api.portkey.ai/v1/admin/organisation/auth-settings/domains \
+            -H "x-portkey-api-key: PORTKEY_API_KEY"
+        - lang: "curl"
+          label: "Self-Hosted"
+          source: |
+            curl -X GET SELF_HOSTED_CONTROL_PLANE_URL/admin/organisation/auth-settings/domains \
+            -H "x-portkey-api-key: PORTKEY_API_KEY"
+    post:
+      tags:
+        - "Organisation Email Domains"
+      summary: "Add Email Domain"
+      description: |
+        Add an email domain to the organisation. Public mail provider domains are not accepted. The first domain added becomes the default domain.
+
+        Requires an organisation API key with the `organisation_auth.update` scope.
+      requestBody:
+        required: true
+        content:
+          "application/json":
+            schema:
+              type: "object"
+              properties:
+                domain:
+                  type: "string"
+                  description: "Domain to add, for example `@example.com`."
+                allow_subdomains:
+                  type: "integer"
+                  enum:
+                    - 0
+                    - 1
+                  description: "Set to `1` to also accept subdomains."
+              required:
+                - "domain"
+            example:
+              domain: "@example.com"
+              allow_subdomains: 0
+      responses:
+        "200":
+          description: "OK"
+          content:
+            "application/json":
+              schema:
+                type: "object"
+                required:
+                  - "object"
+                  - "id"
+                properties:
+                  object:
+                    type: "string"
+                    enum:
+                      - "organisation_email_domain"
+                  id:
+                    type: "string"
+        "400":
+          description: "Invalid request."
+          content:
+            "application/json":
+              schema:
+                "$ref": "#/components/schemas/AdminOrganisationError"
+        "401":
+          description: "Missing or invalid API key."
+          content:
+            "application/json":
+              schema:
+                "$ref": "#/components/schemas/AdminOrganisationError"
+        "403":
+          description: "The API key lacks the required scope, or the plan does not include the feature."
+          content:
+            "application/json":
+              schema:
+                "$ref": "#/components/schemas/AdminOrganisationError"
+        "404":
+          description: "Not found."
+          content:
+            "application/json":
+              schema:
+                "$ref": "#/components/schemas/AdminOrganisationError"
+        "500":
+          description: "Server error."
+          content:
+            "application/json":
+              schema:
+                "$ref": "#/components/schemas/AdminOrganisationError"
+      x-code-samples:
+        - lang: "curl"
+          label: "Default"
+          source: |
+            curl -X POST https://api.portkey.ai/v1/admin/organisation/auth-settings/domains \
+            -H "x-portkey-api-key: PORTKEY_API_KEY" \
+            -H "Content-Type: application/json" \
+            -d '{
+                "domain": "@example.com",
+                "allow_subdomains": 0
+            }'
+        - lang: "curl"
+          label: "Self-Hosted"
+          source: |
+            curl -X POST SELF_HOSTED_CONTROL_PLANE_URL/admin/organisation/auth-settings/domains \
+            -H "x-portkey-api-key: PORTKEY_API_KEY" \
+            -H "Content-Type: application/json" \
+            -d '{
+                "domain": "@example.com",
+                "allow_subdomains": 0
+            }'
+
+  /admin/organisation/auth-settings/domains/{id}:
+    servers: *ControlPlaneServers
+    put:
+      tags:
+        - "Organisation Email Domains"
+      summary: "Update Email Domain"
+      description: |
+        Update auto sign-in or subdomain handling for a domain. At least one field is required. Domain ownership is verified with the verify endpoint.
+
+        Requires an organisation API key with the `organisation_auth.update` scope.
+      parameters:
+        - name: "id"
+          in: "path"
+          required: true
+          description: "Email domain ID."
+          schema:
+            type: "string"
+            format: "uuid"
+      requestBody:
+        required: true
+        content:
+          "application/json":
+            schema:
+              type: "object"
+              properties:
+                is_auto_signin:
+                  type: "boolean"
+                  description: "Automatically sign in users with an email on this domain."
+                allow_subdomains:
+                  type: "integer"
+                  enum:
+                    - 0
+                    - 1
+                  description: "Set to `1` to also accept subdomains."
+            example:
+              is_auto_signin: true
+      responses:
+        "200":
+          description: "OK"
+          content:
+            "application/json":
+              schema:
+                type: "object"
+        "400":
+          description: "Invalid request."
+          content:
+            "application/json":
+              schema:
+                "$ref": "#/components/schemas/AdminOrganisationError"
+        "401":
+          description: "Missing or invalid API key."
+          content:
+            "application/json":
+              schema:
+                "$ref": "#/components/schemas/AdminOrganisationError"
+        "403":
+          description: "The API key lacks the required scope, or the plan does not include the feature."
+          content:
+            "application/json":
+              schema:
+                "$ref": "#/components/schemas/AdminOrganisationError"
+        "404":
+          description: "Not found."
+          content:
+            "application/json":
+              schema:
+                "$ref": "#/components/schemas/AdminOrganisationError"
+        "500":
+          description: "Server error."
+          content:
+            "application/json":
+              schema:
+                "$ref": "#/components/schemas/AdminOrganisationError"
+      x-code-samples:
+        - lang: "curl"
+          label: "Default"
+          source: |
+            curl -X PUT https://api.portkey.ai/v1/admin/organisation/auth-settings/domains/ID \
+            -H "x-portkey-api-key: PORTKEY_API_KEY" \
+            -H "Content-Type: application/json" \
+            -d '{
+                "is_auto_signin": true
+            }'
+        - lang: "curl"
+          label: "Self-Hosted"
+          source: |
+            curl -X PUT SELF_HOSTED_CONTROL_PLANE_URL/admin/organisation/auth-settings/domains/ID \
+            -H "x-portkey-api-key: PORTKEY_API_KEY" \
+            -H "Content-Type: application/json" \
+            -d '{
+                "is_auto_signin": true
+            }'
+    delete:
+      tags:
+        - "Organisation Email Domains"
+      summary: "Delete Email Domain"
+      description: |
+        Delete an email domain. The organisation's default domain cannot be deleted.
+
+        Requires an organisation API key with the `organisation_auth.update` scope.
+      parameters:
+        - name: "id"
+          in: "path"
+          required: true
+          description: "Email domain ID."
+          schema:
+            type: "string"
+            format: "uuid"
+      responses:
+        "200":
+          description: "OK"
+          content:
+            "application/json":
+              schema:
+                type: "object"
+        "400":
+          description: "Invalid request."
+          content:
+            "application/json":
+              schema:
+                "$ref": "#/components/schemas/AdminOrganisationError"
+        "401":
+          description: "Missing or invalid API key."
+          content:
+            "application/json":
+              schema:
+                "$ref": "#/components/schemas/AdminOrganisationError"
+        "403":
+          description: "The API key lacks the required scope, or the plan does not include the feature."
+          content:
+            "application/json":
+              schema:
+                "$ref": "#/components/schemas/AdminOrganisationError"
+        "404":
+          description: "Not found."
+          content:
+            "application/json":
+              schema:
+                "$ref": "#/components/schemas/AdminOrganisationError"
+        "500":
+          description: "Server error."
+          content:
+            "application/json":
+              schema:
+                "$ref": "#/components/schemas/AdminOrganisationError"
+      x-code-samples:
+        - lang: "curl"
+          label: "Default"
+          source: |
+            curl -X DELETE https://api.portkey.ai/v1/admin/organisation/auth-settings/domains/ID \
+            -H "x-portkey-api-key: PORTKEY_API_KEY"
+        - lang: "curl"
+          label: "Self-Hosted"
+          source: |
+            curl -X DELETE SELF_HOSTED_CONTROL_PLANE_URL/admin/organisation/auth-settings/domains/ID \
+            -H "x-portkey-api-key: PORTKEY_API_KEY"
+
+  /admin/organisation/auth-settings/domains/{id}/verify:
+    servers: *ControlPlaneServers
+    post:
+      tags:
+        - "Organisation Email Domains"
+      summary: "Verify Email Domain"
+      description: |
+        Verify ownership of a domain using a one-time code. Verification takes two calls:
+
+        1. Send `email` (an address on the domain) to receive a verification code. Resend requests are rate limited.
+        2. Send the received `verification_code` to complete verification. Codes expire after a limited time.
+
+        Requires an organisation API key with the `organisation_auth.update` scope.
+      parameters:
+        - name: "id"
+          in: "path"
+          required: true
+          description: "Email domain ID."
+          schema:
+            type: "string"
+            format: "uuid"
+      requestBody:
+        required: true
+        content:
+          "application/json":
+            schema:
+              type: "object"
+              properties:
+                email:
+                  type: "string"
+                  format: "email"
+                  description: "Address on the domain that should receive the code."
+                verification_code:
+                  type: "string"
+                  description: "Code received by email."
+              description: "Send either `email` or `verification_code`."
+            example:
+              email: "admin@example.com"
+      responses:
+        "200":
+          description: "OK"
+          content:
+            "application/json":
+              schema:
+                type: "object"
+        "400":
+          description: "Invalid request."
+          content:
+            "application/json":
+              schema:
+                "$ref": "#/components/schemas/AdminOrganisationError"
+        "401":
+          description: "Missing or invalid API key."
+          content:
+            "application/json":
+              schema:
+                "$ref": "#/components/schemas/AdminOrganisationError"
+        "403":
+          description: "The API key lacks the required scope, or the plan does not include the feature."
+          content:
+            "application/json":
+              schema:
+                "$ref": "#/components/schemas/AdminOrganisationError"
+        "404":
+          description: "Not found."
+          content:
+            "application/json":
+              schema:
+                "$ref": "#/components/schemas/AdminOrganisationError"
+        "500":
+          description: "Server error."
+          content:
+            "application/json":
+              schema:
+                "$ref": "#/components/schemas/AdminOrganisationError"
+      x-code-samples:
+        - lang: "curl"
+          label: "Default"
+          source: |
+            curl -X POST https://api.portkey.ai/v1/admin/organisation/auth-settings/domains/ID/verify \
+            -H "x-portkey-api-key: PORTKEY_API_KEY" \
+            -H "Content-Type: application/json" \
+            -d '{
+                "email": "admin@example.com"
+            }'
+        - lang: "curl"
+          label: "Self-Hosted"
+          source: |
+            curl -X POST SELF_HOSTED_CONTROL_PLANE_URL/admin/organisation/auth-settings/domains/ID/verify \
+            -H "x-portkey-api-key: PORTKEY_API_KEY" \
+            -H "Content-Type: application/json" \
+            -d '{
+                "email": "admin@example.com"
+            }'
+
+  /admin/organisation/security-settings/permissions:
+    servers: *ControlPlaneServers
+    get:
+      tags:
+        - "Organisation Security Settings"
+      summary: "Retrieve Security Permissions"
+      description: |
+        Retrieve role-based permission flags for workspace members, managers and organisation admins, plus the `workspace_overrides` that control which permission groups workspaces may manage themselves. Settings that have never been written are returned as `null`.
+
+        Requires an organisation API key with the `organisation_security.read` scope.
+      responses:
+        "200":
+          description: "OK"
+          content:
+            "application/json":
+              schema:
+                type: "object"
+                required:
+                  - "object"
+                  - "membersViewApiKeys"
+                  - "membersWriteApiKeys"
+                  - "managersViewApiKeys"
+                  - "managersWriteApiKeys"
+                  - "membersViewVirtualKeys"
+                  - "membersWriteVirtualKeys"
+                  - "managersViewVirtualKeys"
+                  - "managersWriteVirtualKeys"
+                  - "membersViewLogs"
+                  - "managersViewLogs"
+                  - "organisationAdminsViewLogs"
+                  - "membersViewLogMetadata"
+                  - "managersViewLogMetadata"
+                  - "organisationAdminsViewLogMetadata"
+                  - "membersViewAnalytics"
+                  - "managersViewAnalytics"
+                  - "managersWriteWsUsers"
+                  - "managersUpdateWs"
+                  - "membersViewConfigs"
+                  - "membersWriteConfigs"
+                  - "managersViewConfigs"
+                  - "managersWriteConfigs"
+                  - "membersViewGuardrails"
+                  - "membersWriteGuardrails"
+                  - "managersViewGuardrails"
+                  - "managersWriteGuardrails"
+                  - "membersViewAllData"
+                  - "managersViewAllData"
+                  - "membersViewPrompts"
+                  - "membersWritePrompts"
+                  - "managersViewPrompts"
+                  - "managersWritePrompts"
+                  - "managersWriteWsIntegrations"
+                  - "managersWriteWsMcpIntegrations"
+                  - "managersWriteMcpServers"
+                  - "workspace_overrides"
+                properties:
+                  object:
+                    type: "string"
+                    enum:
+                      - "organisation_security_permissions"
+                  membersViewApiKeys:
+                    type: "boolean"
+                    description: "Null when the setting has never been written for this organisation."
+                    nullable: true
+                  membersWriteApiKeys:
+                    type: "boolean"
+                    description: "Null when the setting has never been written for this organisation."
+                    nullable: true
+                  managersViewApiKeys:
+                    type: "boolean"
+                    description: "Null when the setting has never been written for this organisation."
+                    nullable: true
+                  managersWriteApiKeys:
+                    type: "boolean"
+                    description: "Null when the setting has never been written for this organisation."
+                    nullable: true
+                  membersViewVirtualKeys:
+                    type: "boolean"
+                    description: "Null when the setting has never been written for this organisation."
+                    nullable: true
+                  membersWriteVirtualKeys:
+                    type: "boolean"
+                    description: "Null when the setting has never been written for this organisation."
+                    nullable: true
+                  managersViewVirtualKeys:
+                    type: "boolean"
+                    description: "Null when the setting has never been written for this organisation."
+                    nullable: true
+                  managersWriteVirtualKeys:
+                    type: "boolean"
+                    description: "Null when the setting has never been written for this organisation."
+                    nullable: true
+                  membersViewLogs:
+                    type: "boolean"
+                    description: "Null when the setting has never been written for this organisation."
+                    nullable: true
+                  managersViewLogs:
+                    type: "boolean"
+                    description: "Null when the setting has never been written for this organisation."
+                    nullable: true
+                  organisationAdminsViewLogs:
+                    type: "boolean"
+                    description: "Null when the setting has never been written for this organisation."
+                    nullable: true
+                  membersViewLogMetadata:
+                    type: "boolean"
+                    description: "Null when the setting has never been written for this organisation."
+                    nullable: true
+                  managersViewLogMetadata:
+                    type: "boolean"
+                    description: "Null when the setting has never been written for this organisation."
+                    nullable: true
+                  organisationAdminsViewLogMetadata:
+                    type: "boolean"
+                    description: "Null when the setting has never been written for this organisation."
+                    nullable: true
+                  membersViewAnalytics:
+                    type: "boolean"
+                    description: "Null when the setting has never been written for this organisation."
+                    nullable: true
+                  managersViewAnalytics:
+                    type: "boolean"
+                    description: "Null when the setting has never been written for this organisation."
+                    nullable: true
+                  managersWriteWsUsers:
+                    type: "boolean"
+                    description: "Null when the setting has never been written for this organisation."
+                    nullable: true
+                  managersUpdateWs:
+                    type: "boolean"
+                    description: "Null when the setting has never been written for this organisation."
+                    nullable: true
+                  membersViewConfigs:
+                    type: "boolean"
+                    description: "Null when the setting has never been written for this organisation."
+                    nullable: true
+                  membersWriteConfigs:
+                    type: "boolean"
+                    description: "Null when the setting has never been written for this organisation."
+                    nullable: true
+                  managersViewConfigs:
+                    type: "boolean"
+                    description: "Null when the setting has never been written for this organisation."
+                    nullable: true
+                  managersWriteConfigs:
+                    type: "boolean"
+                    description: "Null when the setting has never been written for this organisation."
+                    nullable: true
+                  membersViewGuardrails:
+                    type: "boolean"
+                    description: "Null when the setting has never been written for this organisation."
+                    nullable: true
+                  membersWriteGuardrails:
+                    type: "boolean"
+                    description: "Null when the setting has never been written for this organisation."
+                    nullable: true
+                  managersViewGuardrails:
+                    type: "boolean"
+                    description: "Null when the setting has never been written for this organisation."
+                    nullable: true
+                  managersWriteGuardrails:
+                    type: "boolean"
+                    description: "Null when the setting has never been written for this organisation."
+                    nullable: true
+                  membersViewAllData:
+                    type: "boolean"
+                    description: "Null when the setting has never been written for this organisation."
+                    nullable: true
+                  managersViewAllData:
+                    type: "boolean"
+                    description: "Null when the setting has never been written for this organisation."
+                    nullable: true
+                  membersViewPrompts:
+                    type: "boolean"
+                    description: "Null when the setting has never been written for this organisation."
+                    nullable: true
+                  membersWritePrompts:
+                    type: "boolean"
+                    description: "Null when the setting has never been written for this organisation."
+                    nullable: true
+                  managersViewPrompts:
+                    type: "boolean"
+                    description: "Null when the setting has never been written for this organisation."
+                    nullable: true
+                  managersWritePrompts:
+                    type: "boolean"
+                    description: "Null when the setting has never been written for this organisation."
+                    nullable: true
+                  managersWriteWsIntegrations:
+                    type: "boolean"
+                    description: "Null when the setting has never been written for this organisation."
+                    nullable: true
+                  managersWriteWsMcpIntegrations:
+                    type: "boolean"
+                    description: "Null when the setting has never been written for this organisation."
+                    nullable: true
+                  managersWriteMcpServers:
+                    type: "boolean"
+                    description: "Null when the setting has never been written for this organisation."
+                    nullable: true
+                  workspace_overrides:
+                    type: "object"
+                    required:
+                      - "api_keys"
+                      - "virtual_keys"
+                      - "logs"
+                      - "analytics"
+                      - "users"
+                      - "workspaces"
+                      - "configs"
+                      - "guardrails"
+                      - "data_visibility"
+                      - "prompts"
+                      - "workspace_integrations"
+                      - "workspace_mcp_integrations"
+                      - "mcp_servers"
+                    properties:
+                      api_keys:
+                        type: "boolean"
+                        description: "Null when the setting has never been written for this organisation."
+                        nullable: true
+                      virtual_keys:
+                        type: "boolean"
+                        description: "Null when the setting has never been written for this organisation."
+                        nullable: true
+                      logs:
+                        type: "boolean"
+                        description: "Null when the setting has never been written for this organisation."
+                        nullable: true
+                      analytics:
+                        type: "boolean"
+                        description: "Null when the setting has never been written for this organisation."
+                        nullable: true
+                      users:
+                        type: "boolean"
+                        description: "Null when the setting has never been written for this organisation."
+                        nullable: true
+                      workspaces:
+                        type: "boolean"
+                        description: "Null when the setting has never been written for this organisation."
+                        nullable: true
+                      configs:
+                        type: "boolean"
+                        description: "Null when the setting has never been written for this organisation."
+                        nullable: true
+                      guardrails:
+                        type: "boolean"
+                        description: "Null when the setting has never been written for this organisation."
+                        nullable: true
+                      data_visibility:
+                        type: "boolean"
+                        description: "Null when the setting has never been written for this organisation."
+                        nullable: true
+                      prompts:
+                        type: "boolean"
+                        description: "Null when the setting has never been written for this organisation."
+                        nullable: true
+                      workspace_integrations:
+                        type: "boolean"
+                        description: "Null when the setting has never been written for this organisation."
+                        nullable: true
+                      workspace_mcp_integrations:
+                        type: "boolean"
+                        description: "Null when the setting has never been written for this organisation."
+                        nullable: true
+                      mcp_servers:
+                        type: "boolean"
+                        description: "Null when the setting has never been written for this organisation."
+                        nullable: true
+        "401":
+          description: "Missing or invalid API key."
+          content:
+            "application/json":
+              schema:
+                "$ref": "#/components/schemas/AdminOrganisationError"
+        "403":
+          description: "The API key lacks the required scope, or the plan does not include the feature."
+          content:
+            "application/json":
+              schema:
+                "$ref": "#/components/schemas/AdminOrganisationError"
+        "404":
+          description: "Not found."
+          content:
+            "application/json":
+              schema:
+                "$ref": "#/components/schemas/AdminOrganisationError"
+        "500":
+          description: "Server error."
+          content:
+            "application/json":
+              schema:
+                "$ref": "#/components/schemas/AdminOrganisationError"
+      x-code-samples:
+        - lang: "curl"
+          label: "Default"
+          source: |
+            curl -X GET https://api.portkey.ai/v1/admin/organisation/security-settings/permissions \
+            -H "x-portkey-api-key: PORTKEY_API_KEY"
+        - lang: "curl"
+          label: "Self-Hosted"
+          source: |
+            curl -X GET SELF_HOSTED_CONTROL_PLANE_URL/admin/organisation/security-settings/permissions \
+            -H "x-portkey-api-key: PORTKEY_API_KEY"
+    put:
+      tags:
+        - "Organisation Security Settings"
+      summary: "Update Security Permissions"
+      description: |
+        Update role-based permission flags. Only the flags you send are changed. Changes also apply to existing workspaces, except for permission groups that are delegated to workspaces through `workspace_overrides`.
+
+        Set `workspace_overrides.<group>` to `true` to let workspaces manage that group, or `false` to keep the organisation authoritative. Groups you omit are unchanged.
+
+        Requires an organisation API key with the `organisation_security.update` scope.
+      requestBody:
+        required: true
+        content:
+          "application/json":
+            schema:
+              type: "object"
+              required:
+                - "object"
+                - "membersViewApiKeys"
+                - "membersWriteApiKeys"
+                - "managersViewApiKeys"
+                - "managersWriteApiKeys"
+                - "membersViewVirtualKeys"
+                - "membersWriteVirtualKeys"
+                - "managersViewVirtualKeys"
+                - "managersWriteVirtualKeys"
+                - "membersViewLogs"
+                - "managersViewLogs"
+                - "organisationAdminsViewLogs"
+                - "membersViewLogMetadata"
+                - "managersViewLogMetadata"
+                - "organisationAdminsViewLogMetadata"
+                - "membersViewAnalytics"
+                - "managersViewAnalytics"
+                - "managersWriteWsUsers"
+                - "managersUpdateWs"
+                - "membersViewConfigs"
+                - "membersWriteConfigs"
+                - "managersViewConfigs"
+                - "managersWriteConfigs"
+                - "membersViewGuardrails"
+                - "membersWriteGuardrails"
+                - "managersViewGuardrails"
+                - "managersWriteGuardrails"
+                - "membersViewAllData"
+                - "managersViewAllData"
+                - "membersViewPrompts"
+                - "membersWritePrompts"
+                - "managersViewPrompts"
+                - "managersWritePrompts"
+                - "managersWriteWsIntegrations"
+                - "managersWriteWsMcpIntegrations"
+                - "managersWriteMcpServers"
+                - "workspace_overrides"
+              properties:
+                membersViewApiKeys:
+                  type: "boolean"
+                  description: "Null when the setting has never been written for this organisation."
+                  nullable: true
+                membersWriteApiKeys:
+                  type: "boolean"
+                  description: "Null when the setting has never been written for this organisation."
+                  nullable: true
+                managersViewApiKeys:
+                  type: "boolean"
+                  description: "Null when the setting has never been written for this organisation."
+                  nullable: true
+                managersWriteApiKeys:
+                  type: "boolean"
+                  description: "Null when the setting has never been written for this organisation."
+                  nullable: true
+                membersViewVirtualKeys:
+                  type: "boolean"
+                  description: "Null when the setting has never been written for this organisation."
+                  nullable: true
+                membersWriteVirtualKeys:
+                  type: "boolean"
+                  description: "Null when the setting has never been written for this organisation."
+                  nullable: true
+                managersViewVirtualKeys:
+                  type: "boolean"
+                  description: "Null when the setting has never been written for this organisation."
+                  nullable: true
+                managersWriteVirtualKeys:
+                  type: "boolean"
+                  description: "Null when the setting has never been written for this organisation."
+                  nullable: true
+                membersViewLogs:
+                  type: "boolean"
+                  description: "Null when the setting has never been written for this organisation."
+                  nullable: true
+                managersViewLogs:
+                  type: "boolean"
+                  description: "Null when the setting has never been written for this organisation."
+                  nullable: true
+                organisationAdminsViewLogs:
+                  type: "boolean"
+                  description: "Null when the setting has never been written for this organisation."
+                  nullable: true
+                membersViewLogMetadata:
+                  type: "boolean"
+                  description: "Null when the setting has never been written for this organisation."
+                  nullable: true
+                managersViewLogMetadata:
+                  type: "boolean"
+                  description: "Null when the setting has never been written for this organisation."
+                  nullable: true
+                organisationAdminsViewLogMetadata:
+                  type: "boolean"
+                  description: "Null when the setting has never been written for this organisation."
+                  nullable: true
+                membersViewAnalytics:
+                  type: "boolean"
+                  description: "Null when the setting has never been written for this organisation."
+                  nullable: true
+                managersViewAnalytics:
+                  type: "boolean"
+                  description: "Null when the setting has never been written for this organisation."
+                  nullable: true
+                managersWriteWsUsers:
+                  type: "boolean"
+                  description: "Null when the setting has never been written for this organisation."
+                  nullable: true
+                managersUpdateWs:
+                  type: "boolean"
+                  description: "Null when the setting has never been written for this organisation."
+                  nullable: true
+                membersViewConfigs:
+                  type: "boolean"
+                  description: "Null when the setting has never been written for this organisation."
+                  nullable: true
+                membersWriteConfigs:
+                  type: "boolean"
+                  description: "Null when the setting has never been written for this organisation."
+                  nullable: true
+                managersViewConfigs:
+                  type: "boolean"
+                  description: "Null when the setting has never been written for this organisation."
+                  nullable: true
+                managersWriteConfigs:
+                  type: "boolean"
+                  description: "Null when the setting has never been written for this organisation."
+                  nullable: true
+                membersViewGuardrails:
+                  type: "boolean"
+                  description: "Null when the setting has never been written for this organisation."
+                  nullable: true
+                membersWriteGuardrails:
+                  type: "boolean"
+                  description: "Null when the setting has never been written for this organisation."
+                  nullable: true
+                managersViewGuardrails:
+                  type: "boolean"
+                  description: "Null when the setting has never been written for this organisation."
+                  nullable: true
+                managersWriteGuardrails:
+                  type: "boolean"
+                  description: "Null when the setting has never been written for this organisation."
+                  nullable: true
+                membersViewAllData:
+                  type: "boolean"
+                  description: "Null when the setting has never been written for this organisation."
+                  nullable: true
+                managersViewAllData:
+                  type: "boolean"
+                  description: "Null when the setting has never been written for this organisation."
+                  nullable: true
+                membersViewPrompts:
+                  type: "boolean"
+                  description: "Null when the setting has never been written for this organisation."
+                  nullable: true
+                membersWritePrompts:
+                  type: "boolean"
+                  description: "Null when the setting has never been written for this organisation."
+                  nullable: true
+                managersViewPrompts:
+                  type: "boolean"
+                  description: "Null when the setting has never been written for this organisation."
+                  nullable: true
+                managersWritePrompts:
+                  type: "boolean"
+                  description: "Null when the setting has never been written for this organisation."
+                  nullable: true
+                managersWriteWsIntegrations:
+                  type: "boolean"
+                  description: "Null when the setting has never been written for this organisation."
+                  nullable: true
+                managersWriteWsMcpIntegrations:
+                  type: "boolean"
+                  description: "Null when the setting has never been written for this organisation."
+                  nullable: true
+                managersWriteMcpServers:
+                  type: "boolean"
+                  description: "Null when the setting has never been written for this organisation."
+                  nullable: true
+                workspace_overrides:
+                  type: "object"
+                  required:
+                    - "api_keys"
+                    - "virtual_keys"
+                    - "logs"
+                    - "analytics"
+                    - "users"
+                    - "workspaces"
+                    - "configs"
+                    - "guardrails"
+                    - "data_visibility"
+                    - "prompts"
+                    - "workspace_integrations"
+                    - "workspace_mcp_integrations"
+                    - "mcp_servers"
+                  properties:
+                    api_keys:
+                      type: "boolean"
+                      description: "Null when the setting has never been written for this organisation."
+                      nullable: true
+                    virtual_keys:
+                      type: "boolean"
+                      description: "Null when the setting has never been written for this organisation."
+                      nullable: true
+                    logs:
+                      type: "boolean"
+                      description: "Null when the setting has never been written for this organisation."
+                      nullable: true
+                    analytics:
+                      type: "boolean"
+                      description: "Null when the setting has never been written for this organisation."
+                      nullable: true
+                    users:
+                      type: "boolean"
+                      description: "Null when the setting has never been written for this organisation."
+                      nullable: true
+                    workspaces:
+                      type: "boolean"
+                      description: "Null when the setting has never been written for this organisation."
+                      nullable: true
+                    configs:
+                      type: "boolean"
+                      description: "Null when the setting has never been written for this organisation."
+                      nullable: true
+                    guardrails:
+                      type: "boolean"
+                      description: "Null when the setting has never been written for this organisation."
+                      nullable: true
+                    data_visibility:
+                      type: "boolean"
+                      description: "Null when the setting has never been written for this organisation."
+                      nullable: true
+                    prompts:
+                      type: "boolean"
+                      description: "Null when the setting has never been written for this organisation."
+                      nullable: true
+                    workspace_integrations:
+                      type: "boolean"
+                      description: "Null when the setting has never been written for this organisation."
+                      nullable: true
+                    workspace_mcp_integrations:
+                      type: "boolean"
+                      description: "Null when the setting has never been written for this organisation."
+                      nullable: true
+                    mcp_servers:
+                      type: "boolean"
+                      description: "Null when the setting has never been written for this organisation."
+                      nullable: true
+              description: "Any subset of the permission flags below, plus optionally `workspace_overrides`. Send `true` or `false` for each flag you want to change."
+            example:
+              membersViewApiKeys: true
+              membersWriteApiKeys: false
+      responses:
+        "200":
+          description: "OK"
+          content:
+            "application/json":
+              schema:
+                type: "object"
+                required:
+                  - "object"
+                  - "membersViewApiKeys"
+                  - "membersWriteApiKeys"
+                  - "managersViewApiKeys"
+                  - "managersWriteApiKeys"
+                  - "membersViewVirtualKeys"
+                  - "membersWriteVirtualKeys"
+                  - "managersViewVirtualKeys"
+                  - "managersWriteVirtualKeys"
+                  - "membersViewLogs"
+                  - "managersViewLogs"
+                  - "organisationAdminsViewLogs"
+                  - "membersViewLogMetadata"
+                  - "managersViewLogMetadata"
+                  - "organisationAdminsViewLogMetadata"
+                  - "membersViewAnalytics"
+                  - "managersViewAnalytics"
+                  - "managersWriteWsUsers"
+                  - "managersUpdateWs"
+                  - "membersViewConfigs"
+                  - "membersWriteConfigs"
+                  - "managersViewConfigs"
+                  - "managersWriteConfigs"
+                  - "membersViewGuardrails"
+                  - "membersWriteGuardrails"
+                  - "managersViewGuardrails"
+                  - "managersWriteGuardrails"
+                  - "membersViewAllData"
+                  - "managersViewAllData"
+                  - "membersViewPrompts"
+                  - "membersWritePrompts"
+                  - "managersViewPrompts"
+                  - "managersWritePrompts"
+                  - "managersWriteWsIntegrations"
+                  - "managersWriteWsMcpIntegrations"
+                  - "managersWriteMcpServers"
+                  - "workspace_overrides"
+                properties:
+                  object:
+                    type: "string"
+                    enum:
+                      - "organisation_security_permissions"
+                  membersViewApiKeys:
+                    type: "boolean"
+                    description: "Null when the setting has never been written for this organisation."
+                    nullable: true
+                  membersWriteApiKeys:
+                    type: "boolean"
+                    description: "Null when the setting has never been written for this organisation."
+                    nullable: true
+                  managersViewApiKeys:
+                    type: "boolean"
+                    description: "Null when the setting has never been written for this organisation."
+                    nullable: true
+                  managersWriteApiKeys:
+                    type: "boolean"
+                    description: "Null when the setting has never been written for this organisation."
+                    nullable: true
+                  membersViewVirtualKeys:
+                    type: "boolean"
+                    description: "Null when the setting has never been written for this organisation."
+                    nullable: true
+                  membersWriteVirtualKeys:
+                    type: "boolean"
+                    description: "Null when the setting has never been written for this organisation."
+                    nullable: true
+                  managersViewVirtualKeys:
+                    type: "boolean"
+                    description: "Null when the setting has never been written for this organisation."
+                    nullable: true
+                  managersWriteVirtualKeys:
+                    type: "boolean"
+                    description: "Null when the setting has never been written for this organisation."
+                    nullable: true
+                  membersViewLogs:
+                    type: "boolean"
+                    description: "Null when the setting has never been written for this organisation."
+                    nullable: true
+                  managersViewLogs:
+                    type: "boolean"
+                    description: "Null when the setting has never been written for this organisation."
+                    nullable: true
+                  organisationAdminsViewLogs:
+                    type: "boolean"
+                    description: "Null when the setting has never been written for this organisation."
+                    nullable: true
+                  membersViewLogMetadata:
+                    type: "boolean"
+                    description: "Null when the setting has never been written for this organisation."
+                    nullable: true
+                  managersViewLogMetadata:
+                    type: "boolean"
+                    description: "Null when the setting has never been written for this organisation."
+                    nullable: true
+                  organisationAdminsViewLogMetadata:
+                    type: "boolean"
+                    description: "Null when the setting has never been written for this organisation."
+                    nullable: true
+                  membersViewAnalytics:
+                    type: "boolean"
+                    description: "Null when the setting has never been written for this organisation."
+                    nullable: true
+                  managersViewAnalytics:
+                    type: "boolean"
+                    description: "Null when the setting has never been written for this organisation."
+                    nullable: true
+                  managersWriteWsUsers:
+                    type: "boolean"
+                    description: "Null when the setting has never been written for this organisation."
+                    nullable: true
+                  managersUpdateWs:
+                    type: "boolean"
+                    description: "Null when the setting has never been written for this organisation."
+                    nullable: true
+                  membersViewConfigs:
+                    type: "boolean"
+                    description: "Null when the setting has never been written for this organisation."
+                    nullable: true
+                  membersWriteConfigs:
+                    type: "boolean"
+                    description: "Null when the setting has never been written for this organisation."
+                    nullable: true
+                  managersViewConfigs:
+                    type: "boolean"
+                    description: "Null when the setting has never been written for this organisation."
+                    nullable: true
+                  managersWriteConfigs:
+                    type: "boolean"
+                    description: "Null when the setting has never been written for this organisation."
+                    nullable: true
+                  membersViewGuardrails:
+                    type: "boolean"
+                    description: "Null when the setting has never been written for this organisation."
+                    nullable: true
+                  membersWriteGuardrails:
+                    type: "boolean"
+                    description: "Null when the setting has never been written for this organisation."
+                    nullable: true
+                  managersViewGuardrails:
+                    type: "boolean"
+                    description: "Null when the setting has never been written for this organisation."
+                    nullable: true
+                  managersWriteGuardrails:
+                    type: "boolean"
+                    description: "Null when the setting has never been written for this organisation."
+                    nullable: true
+                  membersViewAllData:
+                    type: "boolean"
+                    description: "Null when the setting has never been written for this organisation."
+                    nullable: true
+                  managersViewAllData:
+                    type: "boolean"
+                    description: "Null when the setting has never been written for this organisation."
+                    nullable: true
+                  membersViewPrompts:
+                    type: "boolean"
+                    description: "Null when the setting has never been written for this organisation."
+                    nullable: true
+                  membersWritePrompts:
+                    type: "boolean"
+                    description: "Null when the setting has never been written for this organisation."
+                    nullable: true
+                  managersViewPrompts:
+                    type: "boolean"
+                    description: "Null when the setting has never been written for this organisation."
+                    nullable: true
+                  managersWritePrompts:
+                    type: "boolean"
+                    description: "Null when the setting has never been written for this organisation."
+                    nullable: true
+                  managersWriteWsIntegrations:
+                    type: "boolean"
+                    description: "Null when the setting has never been written for this organisation."
+                    nullable: true
+                  managersWriteWsMcpIntegrations:
+                    type: "boolean"
+                    description: "Null when the setting has never been written for this organisation."
+                    nullable: true
+                  managersWriteMcpServers:
+                    type: "boolean"
+                    description: "Null when the setting has never been written for this organisation."
+                    nullable: true
+                  workspace_overrides:
+                    type: "object"
+                    required:
+                      - "api_keys"
+                      - "virtual_keys"
+                      - "logs"
+                      - "analytics"
+                      - "users"
+                      - "workspaces"
+                      - "configs"
+                      - "guardrails"
+                      - "data_visibility"
+                      - "prompts"
+                      - "workspace_integrations"
+                      - "workspace_mcp_integrations"
+                      - "mcp_servers"
+                    properties:
+                      api_keys:
+                        type: "boolean"
+                        description: "Null when the setting has never been written for this organisation."
+                        nullable: true
+                      virtual_keys:
+                        type: "boolean"
+                        description: "Null when the setting has never been written for this organisation."
+                        nullable: true
+                      logs:
+                        type: "boolean"
+                        description: "Null when the setting has never been written for this organisation."
+                        nullable: true
+                      analytics:
+                        type: "boolean"
+                        description: "Null when the setting has never been written for this organisation."
+                        nullable: true
+                      users:
+                        type: "boolean"
+                        description: "Null when the setting has never been written for this organisation."
+                        nullable: true
+                      workspaces:
+                        type: "boolean"
+                        description: "Null when the setting has never been written for this organisation."
+                        nullable: true
+                      configs:
+                        type: "boolean"
+                        description: "Null when the setting has never been written for this organisation."
+                        nullable: true
+                      guardrails:
+                        type: "boolean"
+                        description: "Null when the setting has never been written for this organisation."
+                        nullable: true
+                      data_visibility:
+                        type: "boolean"
+                        description: "Null when the setting has never been written for this organisation."
+                        nullable: true
+                      prompts:
+                        type: "boolean"
+                        description: "Null when the setting has never been written for this organisation."
+                        nullable: true
+                      workspace_integrations:
+                        type: "boolean"
+                        description: "Null when the setting has never been written for this organisation."
+                        nullable: true
+                      workspace_mcp_integrations:
+                        type: "boolean"
+                        description: "Null when the setting has never been written for this organisation."
+                        nullable: true
+                      mcp_servers:
+                        type: "boolean"
+                        description: "Null when the setting has never been written for this organisation."
+                        nullable: true
+        "400":
+          description: "Invalid request."
+          content:
+            "application/json":
+              schema:
+                "$ref": "#/components/schemas/AdminOrganisationError"
+        "401":
+          description: "Missing or invalid API key."
+          content:
+            "application/json":
+              schema:
+                "$ref": "#/components/schemas/AdminOrganisationError"
+        "403":
+          description: "The API key lacks the required scope, or the plan does not include the feature."
+          content:
+            "application/json":
+              schema:
+                "$ref": "#/components/schemas/AdminOrganisationError"
+        "404":
+          description: "Not found."
+          content:
+            "application/json":
+              schema:
+                "$ref": "#/components/schemas/AdminOrganisationError"
+        "500":
+          description: "Server error."
+          content:
+            "application/json":
+              schema:
+                "$ref": "#/components/schemas/AdminOrganisationError"
+      x-code-samples:
+        - lang: "curl"
+          label: "Default"
+          source: |
+            curl -X PUT https://api.portkey.ai/v1/admin/organisation/security-settings/permissions \
+            -H "x-portkey-api-key: PORTKEY_API_KEY" \
+            -H "Content-Type: application/json" \
+            -d '{
+                "membersViewApiKeys": true,
+                "membersWriteApiKeys": false
+            }'
+        - lang: "curl"
+          label: "Self-Hosted"
+          source: |
+            curl -X PUT SELF_HOSTED_CONTROL_PLANE_URL/admin/organisation/security-settings/permissions \
+            -H "x-portkey-api-key: PORTKEY_API_KEY" \
+            -H "Content-Type: application/json" \
+            -d '{
+                "membersViewApiKeys": true,
+                "membersWriteApiKeys": false
+            }'
+
+  /admin/organisation/security-settings/data-plane:
+    servers: *ControlPlaneServers
+    get:
+      tags:
+        - "Organisation Security Settings"
+      summary: "Retrieve Data Plane Security Settings"
+      description: |
+        Retrieve security settings enforced on gateway requests.
+
+        Requires an organisation API key with the `organisation_security.read` scope.
+      responses:
+        "200":
+          description: "OK"
+          content:
+            "application/json":
+              schema:
+                type: "object"
+                required:
+                  - "object"
+                  - "blockInlineConfig"
+                properties:
+                  object:
+                    type: "string"
+                    enum:
+                      - "organisation_data_plane_security_settings"
+                  blockInlineConfig:
+                    type: "boolean"
+                    description: "Null when the setting has never been written for this organisation."
+                    nullable: true
+        "401":
+          description: "Missing or invalid API key."
+          content:
+            "application/json":
+              schema:
+                "$ref": "#/components/schemas/AdminOrganisationError"
+        "403":
+          description: "The API key lacks the required scope, or the plan does not include the feature."
+          content:
+            "application/json":
+              schema:
+                "$ref": "#/components/schemas/AdminOrganisationError"
+        "404":
+          description: "Not found."
+          content:
+            "application/json":
+              schema:
+                "$ref": "#/components/schemas/AdminOrganisationError"
+        "500":
+          description: "Server error."
+          content:
+            "application/json":
+              schema:
+                "$ref": "#/components/schemas/AdminOrganisationError"
+      x-code-samples:
+        - lang: "curl"
+          label: "Default"
+          source: |
+            curl -X GET https://api.portkey.ai/v1/admin/organisation/security-settings/data-plane \
+            -H "x-portkey-api-key: PORTKEY_API_KEY"
+        - lang: "curl"
+          label: "Self-Hosted"
+          source: |
+            curl -X GET SELF_HOSTED_CONTROL_PLANE_URL/admin/organisation/security-settings/data-plane \
+            -H "x-portkey-api-key: PORTKEY_API_KEY"
+    put:
+      tags:
+        - "Organisation Security Settings"
+      summary: "Update Data Plane Security Settings"
+      description: |
+        Update security settings enforced on gateway requests. Only the fields you send are changed.
+
+        Requires an organisation API key with the `organisation_security.update` scope.
+      requestBody:
+        required: true
+        content:
+          "application/json":
+            schema:
+              type: "object"
+              properties:
+                blockInlineConfig:
+                  type: "boolean"
+                  description: "Reject requests that pass a config inline instead of referencing a saved config."
+            example:
+              blockInlineConfig: true
+      responses:
+        "200":
+          description: "OK"
+          content:
+            "application/json":
+              schema:
+                type: "object"
+                required:
+                  - "object"
+                  - "blockInlineConfig"
+                properties:
+                  object:
+                    type: "string"
+                    enum:
+                      - "organisation_data_plane_security_settings"
+                  blockInlineConfig:
+                    type: "boolean"
+                    description: "Null when the setting has never been written for this organisation."
+                    nullable: true
+        "400":
+          description: "Invalid request."
+          content:
+            "application/json":
+              schema:
+                "$ref": "#/components/schemas/AdminOrganisationError"
+        "401":
+          description: "Missing or invalid API key."
+          content:
+            "application/json":
+              schema:
+                "$ref": "#/components/schemas/AdminOrganisationError"
+        "403":
+          description: "The API key lacks the required scope, or the plan does not include the feature."
+          content:
+            "application/json":
+              schema:
+                "$ref": "#/components/schemas/AdminOrganisationError"
+        "404":
+          description: "Not found."
+          content:
+            "application/json":
+              schema:
+                "$ref": "#/components/schemas/AdminOrganisationError"
+        "500":
+          description: "Server error."
+          content:
+            "application/json":
+              schema:
+                "$ref": "#/components/schemas/AdminOrganisationError"
+      x-code-samples:
+        - lang: "curl"
+          label: "Default"
+          source: |
+            curl -X PUT https://api.portkey.ai/v1/admin/organisation/security-settings/data-plane \
+            -H "x-portkey-api-key: PORTKEY_API_KEY" \
+            -H "Content-Type: application/json" \
+            -d '{
+                "blockInlineConfig": true
+            }'
+        - lang: "curl"
+          label: "Self-Hosted"
+          source: |
+            curl -X PUT SELF_HOSTED_CONTROL_PLANE_URL/admin/organisation/security-settings/data-plane \
+            -H "x-portkey-api-key: PORTKEY_API_KEY" \
+            -H "Content-Type: application/json" \
+            -d '{
+                "blockInlineConfig": true
+            }'
+
+  /admin/organisation/security-settings/encryption:
+    servers: *ControlPlaneServers
+    get:
+      tags:
+        - "Organisation Security Settings"
+      summary: "Retrieve Encryption Settings"
+      description: |
+        Retrieve the KMS envelope-encryption configuration for the organisation.
+
+        Requires an organisation API key with the `organisation_security.read` scope.
+      responses:
+        "200":
+          description: "OK"
+          content:
+            "application/json":
+              schema:
+                type: "object"
+                required:
+                  - "object"
+                  - "type"
+                  - "provider"
+                  - "region"
+                  - "key_arn"
+                  - "multi_region"
+                properties:
+                  object:
+                    type: "string"
+                    enum:
+                      - "organisation_encryption_settings"
+                  type:
+                    type: "string"
+                    enum:
+                      - "kms_envelope"
+                      - null
+                    nullable: true
+                  provider:
+                    type: "string"
+                    enum:
+                      - "aws"
+                      - null
+                    nullable: true
+                  region:
+                    type: "string"
+                    nullable: true
+                  key_arn:
+                    type: "string"
+                    nullable: true
+                  multi_region:
+                    type: "boolean"
+                    nullable: true
+        "401":
+          description: "Missing or invalid API key."
+          content:
+            "application/json":
+              schema:
+                "$ref": "#/components/schemas/AdminOrganisationError"
+        "403":
+          description: "The API key lacks the required scope, or the plan does not include the feature."
+          content:
+            "application/json":
+              schema:
+                "$ref": "#/components/schemas/AdminOrganisationError"
+        "404":
+          description: "Not found."
+          content:
+            "application/json":
+              schema:
+                "$ref": "#/components/schemas/AdminOrganisationError"
+        "500":
+          description: "Server error."
+          content:
+            "application/json":
+              schema:
+                "$ref": "#/components/schemas/AdminOrganisationError"
+      x-code-samples:
+        - lang: "curl"
+          label: "Default"
+          source: |
+            curl -X GET https://api.portkey.ai/v1/admin/organisation/security-settings/encryption \
+            -H "x-portkey-api-key: PORTKEY_API_KEY"
+        - lang: "curl"
+          label: "Self-Hosted"
+          source: |
+            curl -X GET SELF_HOSTED_CONTROL_PLANE_URL/admin/organisation/security-settings/encryption \
+            -H "x-portkey-api-key: PORTKEY_API_KEY"
+    put:
+      tags:
+        - "Organisation Security Settings"
+      summary: "Update Encryption Settings"
+      description: |
+        Set or clear the KMS envelope-encryption configuration. The configuration is replaced as a whole: `region` and `key_arn` must both be provided. Send `encryption_settings: null` to clear it.
+
+        Available on Enterprise plans.
+
+        Requires an organisation API key with the `organisation_security.update` scope.
+      requestBody:
+        required: true
+        content:
+          "application/json":
+            schema:
+              type: "object"
+              properties:
+                encryption_settings:
+                  type: "object"
+                  properties:
+                    region:
+                      type: "string"
+                      description: "AWS region of the KMS key."
+                    key_arn:
+                      type: "string"
+                      description: "ARN of the KMS key."
+                  required:
+                    - "region"
+                    - "key_arn"
+                  description: "Encryption configuration, or `null` to clear."
+                  nullable: true
+              required:
+                - "encryption_settings"
+            example:
+              encryption_settings:
+                region: "us-east-1"
+                key_arn: "arn:aws:kms:us-east-1:111122223333:key/example-key-id"
+      responses:
+        "200":
+          description: "OK"
+          content:
+            "application/json":
+              schema:
+                type: "object"
+                required:
+                  - "object"
+                  - "type"
+                  - "provider"
+                  - "region"
+                  - "key_arn"
+                  - "multi_region"
+                properties:
+                  object:
+                    type: "string"
+                    enum:
+                      - "organisation_encryption_settings"
+                  type:
+                    type: "string"
+                    enum:
+                      - "kms_envelope"
+                      - null
+                    nullable: true
+                  provider:
+                    type: "string"
+                    enum:
+                      - "aws"
+                      - null
+                    nullable: true
+                  region:
+                    type: "string"
+                    nullable: true
+                  key_arn:
+                    type: "string"
+                    nullable: true
+                  multi_region:
+                    type: "boolean"
+                    nullable: true
+        "400":
+          description: "Invalid request."
+          content:
+            "application/json":
+              schema:
+                "$ref": "#/components/schemas/AdminOrganisationError"
+        "401":
+          description: "Missing or invalid API key."
+          content:
+            "application/json":
+              schema:
+                "$ref": "#/components/schemas/AdminOrganisationError"
+        "403":
+          description: "The API key lacks the required scope, or the plan does not include the feature."
+          content:
+            "application/json":
+              schema:
+                "$ref": "#/components/schemas/AdminOrganisationError"
+        "404":
+          description: "Not found."
+          content:
+            "application/json":
+              schema:
+                "$ref": "#/components/schemas/AdminOrganisationError"
+        "500":
+          description: "Server error."
+          content:
+            "application/json":
+              schema:
+                "$ref": "#/components/schemas/AdminOrganisationError"
+      x-code-samples:
+        - lang: "curl"
+          label: "Default"
+          source: |
+            curl -X PUT https://api.portkey.ai/v1/admin/organisation/security-settings/encryption \
+            -H "x-portkey-api-key: PORTKEY_API_KEY" \
+            -H "Content-Type: application/json" \
+            -d '{
+                "encryption_settings": {
+                    "region": "us-east-1",
+                    "key_arn": "arn:aws:kms:us-east-1:111122223333:key/example-key-id"
+                }
+            }'
+        - lang: "curl"
+          label: "Self-Hosted"
+          source: |
+            curl -X PUT SELF_HOSTED_CONTROL_PLANE_URL/admin/organisation/security-settings/encryption \
+            -H "x-portkey-api-key: PORTKEY_API_KEY" \
+            -H "Content-Type: application/json" \
+            -d '{
+                "encryption_settings": {
+                    "region": "us-east-1",
+                    "key_arn": "arn:aws:kms:us-east-1:111122223333:key/example-key-id"
+                }
+            }'
+
+  /admin/organisation/enforcements/data-plane:
+    servers: *ControlPlaneServers
+    get:
+      tags:
+        - "Organisation Enforcements"
+      summary: "Retrieve Data Plane Enforcements"
+      description: |
+        Retrieve the organisation-wide response cache TTL, debug logging flag and gateway lockout setting.
+
+        Requires an organisation API key with the `organisation_enforcements.read` scope.
+      responses:
+        "200":
+          description: "OK"
+          content:
+            "application/json":
+              schema:
+                type: "object"
+                required:
+                  - "object"
+                  - "cache_ttl"
+                  - "debug_log"
+                  - "disable_portkey_gateway"
+                properties:
+                  object:
+                    type: "string"
+                    enum:
+                      - "organisation_data_plane_enforcements"
+                  cache_ttl:
+                    type: "integer"
+                    minimum: 60
+                    nullable: true
+                  debug_log:
+                    type: "integer"
+                    enum:
+                      - 0
+                      - 1
+                      - null
+                    description: "0 or 1, never a JSON boolean — these settings are persisted as integers."
+                    nullable: true
+                  disable_portkey_gateway:
+                    type: "integer"
+                    enum:
+                      - 0
+                      - 1
+                    description: "Defaults to 0 (gateway allowed) when never written, so this is never null."
+        "401":
+          description: "Missing or invalid API key."
+          content:
+            "application/json":
+              schema:
+                "$ref": "#/components/schemas/AdminOrganisationError"
+        "403":
+          description: "The API key lacks the required scope, or the plan does not include the feature."
+          content:
+            "application/json":
+              schema:
+                "$ref": "#/components/schemas/AdminOrganisationError"
+        "404":
+          description: "Not found."
+          content:
+            "application/json":
+              schema:
+                "$ref": "#/components/schemas/AdminOrganisationError"
+        "500":
+          description: "Server error."
+          content:
+            "application/json":
+              schema:
+                "$ref": "#/components/schemas/AdminOrganisationError"
+      x-code-samples:
+        - lang: "curl"
+          label: "Default"
+          source: |
+            curl -X GET https://api.portkey.ai/v1/admin/organisation/enforcements/data-plane \
+            -H "x-portkey-api-key: PORTKEY_API_KEY"
+        - lang: "curl"
+          label: "Self-Hosted"
+          source: |
+            curl -X GET SELF_HOSTED_CONTROL_PLANE_URL/admin/organisation/enforcements/data-plane \
+            -H "x-portkey-api-key: PORTKEY_API_KEY"
+    put:
+      tags:
+        - "Organisation Enforcements"
+      summary: "Update Data Plane Enforcements"
+      description: |
+        Update organisation-wide data plane enforcements. Only the fields you send are changed, and at least one field is required. `debug_log` is applied to workspaces that have not overridden it.
+
+        Setting `cache_ttl` is available on Enterprise plans and cannot exceed the maximum TTL allowed by your plan; larger values are rejected.
+
+        Requires an organisation API key with the `organisation_enforcements.update` scope.
+      requestBody:
+        required: true
+        content:
+          "application/json":
+            schema:
+              type: "object"
+              properties:
+                cache_ttl:
+                  type: "integer"
+                  minimum: 60
+                  description: "Response cache TTL in seconds (minimum 60)."
+                  nullable: true
+                debug_log:
+                  type: "integer"
+                  enum:
+                    - 0
+                    - 1
+                  description: "Enable (`1`) or disable (`0`) debug logging."
+                disable_portkey_gateway:
+                  type: "integer"
+                  enum:
+                    - 0
+                    - 1
+                  description: "Set to `1` to block gateway access for the organisation."
+            example:
+              debug_log: 1
+              cache_ttl: 3600
+      responses:
+        "200":
+          description: "OK"
+          content:
+            "application/json":
+              schema:
+                type: "object"
+                required:
+                  - "object"
+                  - "cache_ttl"
+                  - "debug_log"
+                  - "disable_portkey_gateway"
+                properties:
+                  object:
+                    type: "string"
+                    enum:
+                      - "organisation_data_plane_enforcements"
+                  cache_ttl:
+                    type: "integer"
+                    minimum: 60
+                    nullable: true
+                  debug_log:
+                    type: "integer"
+                    enum:
+                      - 0
+                      - 1
+                      - null
+                    description: "0 or 1, never a JSON boolean — these settings are persisted as integers."
+                    nullable: true
+                  disable_portkey_gateway:
+                    type: "integer"
+                    enum:
+                      - 0
+                      - 1
+                    description: "Defaults to 0 (gateway allowed) when never written, so this is never null."
+        "400":
+          description: "Invalid request."
+          content:
+            "application/json":
+              schema:
+                "$ref": "#/components/schemas/AdminOrganisationError"
+        "401":
+          description: "Missing or invalid API key."
+          content:
+            "application/json":
+              schema:
+                "$ref": "#/components/schemas/AdminOrganisationError"
+        "403":
+          description: "The API key lacks the required scope, or the plan does not include the feature."
+          content:
+            "application/json":
+              schema:
+                "$ref": "#/components/schemas/AdminOrganisationError"
+        "404":
+          description: "Not found."
+          content:
+            "application/json":
+              schema:
+                "$ref": "#/components/schemas/AdminOrganisationError"
+        "500":
+          description: "Server error."
+          content:
+            "application/json":
+              schema:
+                "$ref": "#/components/schemas/AdminOrganisationError"
+      x-code-samples:
+        - lang: "curl"
+          label: "Default"
+          source: |
+            curl -X PUT https://api.portkey.ai/v1/admin/organisation/enforcements/data-plane \
+            -H "x-portkey-api-key: PORTKEY_API_KEY" \
+            -H "Content-Type: application/json" \
+            -d '{
+                "debug_log": 1,
+                "cache_ttl": 3600
+            }'
+        - lang: "curl"
+          label: "Self-Hosted"
+          source: |
+            curl -X PUT SELF_HOSTED_CONTROL_PLANE_URL/admin/organisation/enforcements/data-plane \
+            -H "x-portkey-api-key: PORTKEY_API_KEY" \
+            -H "Content-Type: application/json" \
+            -d '{
+                "debug_log": 1,
+                "cache_ttl": 3600
+            }'
+
+  /admin/organisation/enforcements/metadata-schema:
+    servers: *ControlPlaneServers
+    get:
+      tags:
+        - "Organisation Enforcements"
+      summary: "Retrieve Metadata Schema Enforcements"
+      description: |
+        Retrieve whether the user API key metadata schema is enforced, and whether workspaces may override it.
+
+        Requires an organisation API key with the `organisation_enforcements.read` scope.
+      responses:
+        "200":
+          description: "OK"
+          content:
+            "application/json":
+              schema:
+                type: "object"
+                required:
+                  - "object"
+                  - "user_key_metadata"
+                  - "user_key_metadata_override"
+                properties:
+                  object:
+                    type: "string"
+                    enum:
+                      - "organisation_metadata_schema_enforcements"
+                  user_key_metadata:
+                    type: "integer"
+                    enum:
+                      - 0
+                      - 1
+                      - null
+                    description: "0 or 1, never a JSON boolean — these settings are persisted as integers."
+                    nullable: true
+                  user_key_metadata_override:
+                    type: "integer"
+                    enum:
+                      - 0
+                      - 1
+                      - null
+                    description: "0 or 1, never a JSON boolean — these settings are persisted as integers."
+                    nullable: true
+        "401":
+          description: "Missing or invalid API key."
+          content:
+            "application/json":
+              schema:
+                "$ref": "#/components/schemas/AdminOrganisationError"
+        "403":
+          description: "The API key lacks the required scope, or the plan does not include the feature."
+          content:
+            "application/json":
+              schema:
+                "$ref": "#/components/schemas/AdminOrganisationError"
+        "404":
+          description: "Not found."
+          content:
+            "application/json":
+              schema:
+                "$ref": "#/components/schemas/AdminOrganisationError"
+        "500":
+          description: "Server error."
+          content:
+            "application/json":
+              schema:
+                "$ref": "#/components/schemas/AdminOrganisationError"
+      x-code-samples:
+        - lang: "curl"
+          label: "Default"
+          source: |
+            curl -X GET https://api.portkey.ai/v1/admin/organisation/enforcements/metadata-schema \
+            -H "x-portkey-api-key: PORTKEY_API_KEY"
+        - lang: "curl"
+          label: "Self-Hosted"
+          source: |
+            curl -X GET SELF_HOSTED_CONTROL_PLANE_URL/admin/organisation/enforcements/metadata-schema \
+            -H "x-portkey-api-key: PORTKEY_API_KEY"
+    put:
+      tags:
+        - "Organisation Enforcements"
+      summary: "Update Metadata Schema Enforcements"
+      description: |
+        Update metadata schema enforcement. Only the fields you send are changed, and at least one field is required. Disabling `user_key_metadata` also disables `user_key_metadata_override`, and the override cannot be enabled while enforcement is off. Changes apply to workspaces that have not overridden them.
+
+        Requires an organisation API key with the `organisation_enforcements.update` scope.
+      requestBody:
+        required: true
+        content:
+          "application/json":
+            schema:
+              type: "object"
+              properties:
+                user_key_metadata:
+                  type: "integer"
+                  enum:
+                    - 0
+                    - 1
+                  description: "Enforce the user API key metadata schema."
+                user_key_metadata_override:
+                  type: "integer"
+                  enum:
+                    - 0
+                    - 1
+                  description: "Allow workspaces to override the metadata schema."
+            example:
+              user_key_metadata: 1
+              user_key_metadata_override: 0
+      responses:
+        "200":
+          description: "OK"
+          content:
+            "application/json":
+              schema:
+                type: "object"
+                required:
+                  - "object"
+                  - "user_key_metadata"
+                  - "user_key_metadata_override"
+                properties:
+                  object:
+                    type: "string"
+                    enum:
+                      - "organisation_metadata_schema_enforcements"
+                  user_key_metadata:
+                    type: "integer"
+                    enum:
+                      - 0
+                      - 1
+                      - null
+                    description: "0 or 1, never a JSON boolean — these settings are persisted as integers."
+                    nullable: true
+                  user_key_metadata_override:
+                    type: "integer"
+                    enum:
+                      - 0
+                      - 1
+                      - null
+                    description: "0 or 1, never a JSON boolean — these settings are persisted as integers."
+                    nullable: true
+        "400":
+          description: "Invalid request."
+          content:
+            "application/json":
+              schema:
+                "$ref": "#/components/schemas/AdminOrganisationError"
+        "401":
+          description: "Missing or invalid API key."
+          content:
+            "application/json":
+              schema:
+                "$ref": "#/components/schemas/AdminOrganisationError"
+        "403":
+          description: "The API key lacks the required scope, or the plan does not include the feature."
+          content:
+            "application/json":
+              schema:
+                "$ref": "#/components/schemas/AdminOrganisationError"
+        "404":
+          description: "Not found."
+          content:
+            "application/json":
+              schema:
+                "$ref": "#/components/schemas/AdminOrganisationError"
+        "500":
+          description: "Server error."
+          content:
+            "application/json":
+              schema:
+                "$ref": "#/components/schemas/AdminOrganisationError"
+      x-code-samples:
+        - lang: "curl"
+          label: "Default"
+          source: |
+            curl -X PUT https://api.portkey.ai/v1/admin/organisation/enforcements/metadata-schema \
+            -H "x-portkey-api-key: PORTKEY_API_KEY" \
+            -H "Content-Type: application/json" \
+            -d '{
+                "user_key_metadata": 1,
+                "user_key_metadata_override": 0
+            }'
+        - lang: "curl"
+          label: "Self-Hosted"
+          source: |
+            curl -X PUT SELF_HOSTED_CONTROL_PLANE_URL/admin/organisation/enforcements/metadata-schema \
+            -H "x-portkey-api-key: PORTKEY_API_KEY" \
+            -H "Content-Type: application/json" \
+            -d '{
+                "user_key_metadata": 1,
+                "user_key_metadata_override": 0
+            }'
+
+  /admin/organisation/enforcements/user-api-key:
+    servers: *ControlPlaneServers
+    get:
+      tags:
+        - "Organisation Enforcements"
+      summary: "Retrieve User API Key Enforcements"
+      description: |
+        Retrieve limits applied to workspace user API keys: keys per user, TTLs, rotation period and auto-creation behaviour.
+
+        Requires an organisation API key with the `organisation_enforcements.read` scope.
+      responses:
+        "200":
+          description: "OK"
+          content:
+            "application/json":
+              schema:
+                type: "object"
+                required:
+                  - "object"
+                  - "user_api_key_count"
+                  - "user_api_key_ttl"
+                  - "user_api_key_max_ttl"
+                  - "user_api_key_rotation_period"
+                  - "user_api_key_auto_create"
+                  - "user_api_key_auto_create_scopes"
+                  - "default_workspace_user_api_key_auto_create"
+                properties:
+                  object:
+                    type: "string"
+                    enum:
+                      - "organisation_user_api_key_enforcements"
+                  user_api_key_count:
+                    type: "integer"
+                    nullable: true
+                  user_api_key_ttl:
+                    type: "integer"
+                    minimum: 0
+                    nullable: true
+                  user_api_key_max_ttl:
+                    type: "integer"
+                    minimum: 0
+                    nullable: true
+                  user_api_key_rotation_period:
+                    type: "integer"
+                    minimum: 1
+                    maximum: 365
+                    nullable: true
+                  user_api_key_auto_create:
+                    type: "boolean"
+                    nullable: true
+                  user_api_key_auto_create_scopes:
+                    type: "array"
+                    minItems: 1
+                    items:
+                      type: "string"
+                      enum:
+                        - "completions.write"
+                        - "logs.write"
+                        - "prompts.render"
+                        - "mcp.invoke"
+                        - "agents.invoke"
+                    nullable: true
+                  default_workspace_user_api_key_auto_create:
+                    type: "boolean"
+                    nullable: true
+        "401":
+          description: "Missing or invalid API key."
+          content:
+            "application/json":
+              schema:
+                "$ref": "#/components/schemas/AdminOrganisationError"
+        "403":
+          description: "The API key lacks the required scope, or the plan does not include the feature."
+          content:
+            "application/json":
+              schema:
+                "$ref": "#/components/schemas/AdminOrganisationError"
+        "404":
+          description: "Not found."
+          content:
+            "application/json":
+              schema:
+                "$ref": "#/components/schemas/AdminOrganisationError"
+        "500":
+          description: "Server error."
+          content:
+            "application/json":
+              schema:
+                "$ref": "#/components/schemas/AdminOrganisationError"
+      x-code-samples:
+        - lang: "curl"
+          label: "Default"
+          source: |
+            curl -X GET https://api.portkey.ai/v1/admin/organisation/enforcements/user-api-key \
+            -H "x-portkey-api-key: PORTKEY_API_KEY"
+        - lang: "curl"
+          label: "Self-Hosted"
+          source: |
+            curl -X GET SELF_HOSTED_CONTROL_PLANE_URL/admin/organisation/enforcements/user-api-key \
+            -H "x-portkey-api-key: PORTKEY_API_KEY"
+    put:
+      tags:
+        - "Organisation Enforcements"
+      summary: "Update User API Key Enforcements"
+      description: |
+        Update limits applied to user API keys. Only the fields you send are changed, and at least one field is required. Lowering `user_api_key_count` is rejected if any user already holds more keys than the new limit. Changes apply to workspaces that have not overridden them, except `default_workspace_user_api_key_auto_create`.
+
+        Requires an organisation API key with the `organisation_enforcements.update` scope.
+      requestBody:
+        required: true
+        content:
+          "application/json":
+            schema:
+              type: "object"
+              properties:
+                user_api_key_count:
+                  type: "integer"
+                  description: "Maximum keys per user. `-1` for unlimited, otherwise a positive integer."
+                user_api_key_ttl:
+                  type: "integer"
+                  minimum: 0
+                  description: "Default key TTL in seconds."
+                user_api_key_max_ttl:
+                  type: "integer"
+                  minimum: 0
+                  description: "Maximum key TTL in seconds."
+                user_api_key_rotation_period:
+                  description: "Rotation period in days (1-365). Also accepts `weekly` (7) or `monthly` (30). Send `null` or an empty string to clear."
+                  nullable: true
+                  oneOf:
+                    - type: "integer"
+                    - type: "string"
+                user_api_key_auto_create:
+                  type: "boolean"
+                  description: "Automatically create a user API key for new users."
+                user_api_key_auto_create_scopes:
+                  type: "array"
+                  items:
+                    type: "string"
+                  description: "Scopes granted to auto-created keys. Must be a non-empty array of valid API key scopes."
+                default_workspace_user_api_key_auto_create:
+                  type: "boolean"
+                  description: "Default auto-creation setting for new workspaces."
+            example:
+              user_api_key_ttl: 86400
+              user_api_key_rotation_period: "monthly"
+      responses:
+        "200":
+          description: "OK"
+          content:
+            "application/json":
+              schema:
+                type: "object"
+                required:
+                  - "object"
+                  - "user_api_key_count"
+                  - "user_api_key_ttl"
+                  - "user_api_key_max_ttl"
+                  - "user_api_key_rotation_period"
+                  - "user_api_key_auto_create"
+                  - "user_api_key_auto_create_scopes"
+                  - "default_workspace_user_api_key_auto_create"
+                properties:
+                  object:
+                    type: "string"
+                    enum:
+                      - "organisation_user_api_key_enforcements"
+                  user_api_key_count:
+                    type: "integer"
+                    nullable: true
+                  user_api_key_ttl:
+                    type: "integer"
+                    minimum: 0
+                    nullable: true
+                  user_api_key_max_ttl:
+                    type: "integer"
+                    minimum: 0
+                    nullable: true
+                  user_api_key_rotation_period:
+                    type: "integer"
+                    minimum: 1
+                    maximum: 365
+                    nullable: true
+                  user_api_key_auto_create:
+                    type: "boolean"
+                    nullable: true
+                  user_api_key_auto_create_scopes:
+                    type: "array"
+                    minItems: 1
+                    items:
+                      type: "string"
+                      enum:
+                        - "completions.write"
+                        - "logs.write"
+                        - "prompts.render"
+                        - "mcp.invoke"
+                        - "agents.invoke"
+                    nullable: true
+                  default_workspace_user_api_key_auto_create:
+                    type: "boolean"
+                    nullable: true
+        "400":
+          description: "Invalid request."
+          content:
+            "application/json":
+              schema:
+                "$ref": "#/components/schemas/AdminOrganisationError"
+        "401":
+          description: "Missing or invalid API key."
+          content:
+            "application/json":
+              schema:
+                "$ref": "#/components/schemas/AdminOrganisationError"
+        "403":
+          description: "The API key lacks the required scope, or the plan does not include the feature."
+          content:
+            "application/json":
+              schema:
+                "$ref": "#/components/schemas/AdminOrganisationError"
+        "404":
+          description: "Not found."
+          content:
+            "application/json":
+              schema:
+                "$ref": "#/components/schemas/AdminOrganisationError"
+        "500":
+          description: "Server error."
+          content:
+            "application/json":
+              schema:
+                "$ref": "#/components/schemas/AdminOrganisationError"
+      x-code-samples:
+        - lang: "curl"
+          label: "Default"
+          source: |
+            curl -X PUT https://api.portkey.ai/v1/admin/organisation/enforcements/user-api-key \
+            -H "x-portkey-api-key: PORTKEY_API_KEY" \
+            -H "Content-Type: application/json" \
+            -d '{
+                "user_api_key_ttl": 86400,
+                "user_api_key_rotation_period": "monthly"
+            }'
+        - lang: "curl"
+          label: "Self-Hosted"
+          source: |
+            curl -X PUT SELF_HOSTED_CONTROL_PLANE_URL/admin/organisation/enforcements/user-api-key \
+            -H "x-portkey-api-key: PORTKEY_API_KEY" \
+            -H "Content-Type: application/json" \
+            -d '{
+                "user_api_key_ttl": 86400,
+                "user_api_key_rotation_period": "monthly"
+            }'
+
+  /admin/organisation/enforcements/log-exports:
+    servers: *ControlPlaneServers
+    get:
+      tags:
+        - "Organisation Enforcements"
+      summary: "Retrieve Log Export Enforcements"
+      description: |
+        Retrieve the log fields that are excluded from log exports. An empty array means no fields are denied.
+
+        Requires an organisation API key with the `organisation_enforcements.read` scope.
+      responses:
+        "200":
+          description: "OK"
+          content:
+            "application/json":
+              schema:
+                type: "object"
+                required:
+                  - "object"
+                  - "denied_fields"
+                properties:
+                  object:
+                    type: "string"
+                    enum:
+                      - "organisation_log_export_enforcements"
+                  denied_fields:
+                    type: "array"
+                    items:
+                      type: "string"
+                      enum:
+                        - "id"
+                        - "trace_id"
+                        - "created_at"
+                        - "request"
+                        - "response"
+                        - "ai_org"
+                        - "ai_model"
+                        - "req_units"
+                        - "res_units"
+                        - "total_units"
+                        - "request_url"
+                        - "cost"
+                        - "cost_currency"
+                        - "response_time"
+                        - "response_status_code"
+                        - "config"
+                        - "prompt_slug"
+                        - "metadata"
+        "401":
+          description: "Missing or invalid API key."
+          content:
+            "application/json":
+              schema:
+                "$ref": "#/components/schemas/AdminOrganisationError"
+        "403":
+          description: "The API key lacks the required scope, or the plan does not include the feature."
+          content:
+            "application/json":
+              schema:
+                "$ref": "#/components/schemas/AdminOrganisationError"
+        "404":
+          description: "Not found."
+          content:
+            "application/json":
+              schema:
+                "$ref": "#/components/schemas/AdminOrganisationError"
+        "500":
+          description: "Server error."
+          content:
+            "application/json":
+              schema:
+                "$ref": "#/components/schemas/AdminOrganisationError"
+      x-code-samples:
+        - lang: "curl"
+          label: "Default"
+          source: |
+            curl -X GET https://api.portkey.ai/v1/admin/organisation/enforcements/log-exports \
+            -H "x-portkey-api-key: PORTKEY_API_KEY"
+        - lang: "curl"
+          label: "Self-Hosted"
+          source: |
+            curl -X GET SELF_HOSTED_CONTROL_PLANE_URL/admin/organisation/enforcements/log-exports \
+            -H "x-portkey-api-key: PORTKEY_API_KEY"
+    put:
+      tags:
+        - "Organisation Enforcements"
+      summary: "Update Log Export Enforcements"
+      description: |
+        Replace the list of log fields excluded from exports. The list is replaced as a whole rather than merged, so send the complete list; send `[]` or `null` to deny nothing. Duplicates are ignored. Changes apply to workspaces that have not overridden their export settings.
+
+        Requires an organisation API key with the `organisation_enforcements.update` scope.
+      requestBody:
+        required: true
+        content:
+          "application/json":
+            schema:
+              type: "object"
+              properties:
+                denied_fields:
+                  type: "array"
+                  items:
+                    type: "string"
+                    enum:
+                      - "id"
+                      - "trace_id"
+                      - "created_at"
+                      - "request"
+                      - "response"
+                      - "ai_org"
+                      - "ai_model"
+                      - "req_units"
+                      - "res_units"
+                      - "total_units"
+                      - "request_url"
+                      - "cost"
+                      - "cost_currency"
+                      - "response_time"
+                      - "response_status_code"
+                      - "config"
+                      - "prompt_slug"
+                      - "metadata"
+                  description: "Log fields that may not be exported."
+                  nullable: true
+              required:
+                - "denied_fields"
+            example:
+              denied_fields:
+                - "request"
+                - "response"
+      responses:
+        "200":
+          description: "OK"
+          content:
+            "application/json":
+              schema:
+                type: "object"
+                required:
+                  - "object"
+                  - "denied_fields"
+                properties:
+                  object:
+                    type: "string"
+                    enum:
+                      - "organisation_log_export_enforcements"
+                  denied_fields:
+                    type: "array"
+                    items:
+                      type: "string"
+                      enum:
+                        - "id"
+                        - "trace_id"
+                        - "created_at"
+                        - "request"
+                        - "response"
+                        - "ai_org"
+                        - "ai_model"
+                        - "req_units"
+                        - "res_units"
+                        - "total_units"
+                        - "request_url"
+                        - "cost"
+                        - "cost_currency"
+                        - "response_time"
+                        - "response_status_code"
+                        - "config"
+                        - "prompt_slug"
+                        - "metadata"
+        "400":
+          description: "Invalid request."
+          content:
+            "application/json":
+              schema:
+                "$ref": "#/components/schemas/AdminOrganisationError"
+        "401":
+          description: "Missing or invalid API key."
+          content:
+            "application/json":
+              schema:
+                "$ref": "#/components/schemas/AdminOrganisationError"
+        "403":
+          description: "The API key lacks the required scope, or the plan does not include the feature."
+          content:
+            "application/json":
+              schema:
+                "$ref": "#/components/schemas/AdminOrganisationError"
+        "404":
+          description: "Not found."
+          content:
+            "application/json":
+              schema:
+                "$ref": "#/components/schemas/AdminOrganisationError"
+        "500":
+          description: "Server error."
+          content:
+            "application/json":
+              schema:
+                "$ref": "#/components/schemas/AdminOrganisationError"
+      x-code-samples:
+        - lang: "curl"
+          label: "Default"
+          source: |
+            curl -X PUT https://api.portkey.ai/v1/admin/organisation/enforcements/log-exports \
+            -H "x-portkey-api-key: PORTKEY_API_KEY" \
+            -H "Content-Type: application/json" \
+            -d '{
+                "denied_fields": [
+                    "request",
+                    "response"
+                ]
+            }'
+        - lang: "curl"
+          label: "Self-Hosted"
+          source: |
+            curl -X PUT SELF_HOSTED_CONTROL_PLANE_URL/admin/organisation/enforcements/log-exports \
+            -H "x-portkey-api-key: PORTKEY_API_KEY" \
+            -H "Content-Type: application/json" \
+            -d '{
+                "denied_fields": [
+                    "request",
+                    "response"
+                ]
+            }'
+
   /mcp-integrations:
     servers: *ControlPlaneServers
     post:
@@ -24516,6 +28445,27 @@ components:
           $ref: "#/components/schemas/Error"
       required:
         - error
+
+    AdminOrganisationError:
+      type: "object"
+      required:
+        - "success"
+        - "data"
+      properties:
+        success:
+          type: "boolean"
+          enum:
+            - false
+        data:
+          type: "object"
+          required:
+            - "message"
+            - "errorCode"
+          properties:
+            errorCode:
+              type: "string"
+            message:
+              type: "string"
 
     CreateInvite:
       type: object
