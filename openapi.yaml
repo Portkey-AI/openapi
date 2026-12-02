@@ -18807,44 +18807,6 @@ paths:
           "application/json":
             schema:
               type: "object"
-              required:
-                - "object"
-                - "membersViewApiKeys"
-                - "membersWriteApiKeys"
-                - "managersViewApiKeys"
-                - "managersWriteApiKeys"
-                - "membersViewVirtualKeys"
-                - "membersWriteVirtualKeys"
-                - "managersViewVirtualKeys"
-                - "managersWriteVirtualKeys"
-                - "membersViewLogs"
-                - "managersViewLogs"
-                - "organisationAdminsViewLogs"
-                - "membersViewLogMetadata"
-                - "managersViewLogMetadata"
-                - "organisationAdminsViewLogMetadata"
-                - "membersViewAnalytics"
-                - "managersViewAnalytics"
-                - "managersWriteWsUsers"
-                - "managersUpdateWs"
-                - "membersViewConfigs"
-                - "membersWriteConfigs"
-                - "managersViewConfigs"
-                - "managersWriteConfigs"
-                - "membersViewGuardrails"
-                - "membersWriteGuardrails"
-                - "managersViewGuardrails"
-                - "managersWriteGuardrails"
-                - "membersViewAllData"
-                - "managersViewAllData"
-                - "membersViewPrompts"
-                - "membersWritePrompts"
-                - "managersViewPrompts"
-                - "managersWritePrompts"
-                - "managersWriteWsIntegrations"
-                - "managersWriteWsMcpIntegrations"
-                - "managersWriteMcpServers"
-                - "workspace_overrides"
               properties:
                 membersViewApiKeys:
                   type: "boolean"
@@ -18988,20 +18950,6 @@ paths:
                   nullable: true
                 workspace_overrides:
                   type: "object"
-                  required:
-                    - "api_keys"
-                    - "virtual_keys"
-                    - "logs"
-                    - "analytics"
-                    - "users"
-                    - "workspaces"
-                    - "configs"
-                    - "guardrails"
-                    - "data_visibility"
-                    - "prompts"
-                    - "workspace_integrations"
-                    - "workspace_mcp_integrations"
-                    - "mcp_servers"
                   properties:
                     api_keys:
                       type: "boolean"
@@ -20264,9 +20212,9 @@ paths:
                   description: "Maximum key TTL in seconds."
                 user_api_key_rotation_period:
                   description: "Rotation period in days (1-365). Also accepts `weekly` (7) or `monthly` (30). Send `null` or an empty string to clear."
-                  nullable: true
                   oneOf:
                     - type: "integer"
+                      nullable: true
                     - type: "string"
                 user_api_key_auto_create:
                   type: "boolean"
