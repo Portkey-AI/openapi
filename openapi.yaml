@@ -17298,6 +17298,11 @@ paths:
                   type: "object"
                   description: "Inline JWKS document. Must contain only public keys, including at least one RS256 key. Send `null` to clear."
                   nullable: true
+              anyOf:
+                - required:
+                    - "jwks_url"
+                - required:
+                    - "jwks"
             example:
               jwks_url: "https://idp.example.com/.well-known/jwks.json"
       responses:
@@ -17764,6 +17769,11 @@ paths:
               required:
                 - "workspace_id"
                 - "role"
+              anyOf:
+                - required:
+                    - "scim_group_id"
+                - required:
+                    - "scim_group_name"
             example:
               workspace_id: "ws-example"
               role: "member"
@@ -18428,6 +18438,11 @@ paths:
                   type: "string"
                   description: "Code received by email."
               description: "Send either `email` or `verification_code`."
+              anyOf:
+                - required:
+                    - "email"
+                - required:
+                    - "verification_code"
             example:
               email: "admin@example.com"
       responses:
@@ -18810,199 +18825,108 @@ paths:
               properties:
                 membersViewApiKeys:
                   type: "boolean"
-                  description: "Null when the setting has never been written for this organisation."
-                  nullable: true
                 membersWriteApiKeys:
                   type: "boolean"
-                  description: "Null when the setting has never been written for this organisation."
-                  nullable: true
                 managersViewApiKeys:
                   type: "boolean"
-                  description: "Null when the setting has never been written for this organisation."
-                  nullable: true
                 managersWriteApiKeys:
                   type: "boolean"
-                  description: "Null when the setting has never been written for this organisation."
-                  nullable: true
                 membersViewVirtualKeys:
                   type: "boolean"
-                  description: "Null when the setting has never been written for this organisation."
-                  nullable: true
                 membersWriteVirtualKeys:
                   type: "boolean"
-                  description: "Null when the setting has never been written for this organisation."
-                  nullable: true
                 managersViewVirtualKeys:
                   type: "boolean"
-                  description: "Null when the setting has never been written for this organisation."
-                  nullable: true
                 managersWriteVirtualKeys:
                   type: "boolean"
-                  description: "Null when the setting has never been written for this organisation."
-                  nullable: true
                 membersViewLogs:
                   type: "boolean"
-                  description: "Null when the setting has never been written for this organisation."
-                  nullable: true
                 managersViewLogs:
                   type: "boolean"
-                  description: "Null when the setting has never been written for this organisation."
-                  nullable: true
                 organisationAdminsViewLogs:
                   type: "boolean"
-                  description: "Null when the setting has never been written for this organisation."
-                  nullable: true
                 membersViewLogMetadata:
                   type: "boolean"
-                  description: "Null when the setting has never been written for this organisation."
-                  nullable: true
                 managersViewLogMetadata:
                   type: "boolean"
-                  description: "Null when the setting has never been written for this organisation."
-                  nullable: true
                 organisationAdminsViewLogMetadata:
                   type: "boolean"
-                  description: "Null when the setting has never been written for this organisation."
-                  nullable: true
                 membersViewAnalytics:
                   type: "boolean"
-                  description: "Null when the setting has never been written for this organisation."
-                  nullable: true
                 managersViewAnalytics:
                   type: "boolean"
-                  description: "Null when the setting has never been written for this organisation."
-                  nullable: true
                 managersWriteWsUsers:
                   type: "boolean"
-                  description: "Null when the setting has never been written for this organisation."
-                  nullable: true
                 managersUpdateWs:
                   type: "boolean"
-                  description: "Null when the setting has never been written for this organisation."
-                  nullable: true
                 membersViewConfigs:
                   type: "boolean"
-                  description: "Null when the setting has never been written for this organisation."
-                  nullable: true
                 membersWriteConfigs:
                   type: "boolean"
-                  description: "Null when the setting has never been written for this organisation."
-                  nullable: true
                 managersViewConfigs:
                   type: "boolean"
-                  description: "Null when the setting has never been written for this organisation."
-                  nullable: true
                 managersWriteConfigs:
                   type: "boolean"
-                  description: "Null when the setting has never been written for this organisation."
-                  nullable: true
                 membersViewGuardrails:
                   type: "boolean"
-                  description: "Null when the setting has never been written for this organisation."
-                  nullable: true
                 membersWriteGuardrails:
                   type: "boolean"
-                  description: "Null when the setting has never been written for this organisation."
-                  nullable: true
                 managersViewGuardrails:
                   type: "boolean"
-                  description: "Null when the setting has never been written for this organisation."
-                  nullable: true
                 managersWriteGuardrails:
                   type: "boolean"
-                  description: "Null when the setting has never been written for this organisation."
-                  nullable: true
                 membersViewAllData:
                   type: "boolean"
-                  description: "Null when the setting has never been written for this organisation."
-                  nullable: true
                 managersViewAllData:
                   type: "boolean"
-                  description: "Null when the setting has never been written for this organisation."
-                  nullable: true
                 membersViewPrompts:
                   type: "boolean"
-                  description: "Null when the setting has never been written for this organisation."
-                  nullable: true
                 membersWritePrompts:
                   type: "boolean"
-                  description: "Null when the setting has never been written for this organisation."
-                  nullable: true
                 managersViewPrompts:
                   type: "boolean"
-                  description: "Null when the setting has never been written for this organisation."
-                  nullable: true
                 managersWritePrompts:
                   type: "boolean"
-                  description: "Null when the setting has never been written for this organisation."
-                  nullable: true
                 managersWriteWsIntegrations:
                   type: "boolean"
-                  description: "Null when the setting has never been written for this organisation."
-                  nullable: true
                 managersWriteWsMcpIntegrations:
                   type: "boolean"
-                  description: "Null when the setting has never been written for this organisation."
-                  nullable: true
                 managersWriteMcpServers:
                   type: "boolean"
-                  description: "Null when the setting has never been written for this organisation."
-                  nullable: true
                 workspace_overrides:
                   type: "object"
+                  minProperties: 1
+                  additionalProperties: false
+                  description: "Delegate permission groups to workspaces. Send only the groups you want to change."
                   properties:
                     api_keys:
                       type: "boolean"
-                      description: "Null when the setting has never been written for this organisation."
-                      nullable: true
                     virtual_keys:
                       type: "boolean"
-                      description: "Null when the setting has never been written for this organisation."
-                      nullable: true
                     logs:
                       type: "boolean"
-                      description: "Null when the setting has never been written for this organisation."
-                      nullable: true
                     analytics:
                       type: "boolean"
-                      description: "Null when the setting has never been written for this organisation."
-                      nullable: true
                     users:
                       type: "boolean"
-                      description: "Null when the setting has never been written for this organisation."
-                      nullable: true
                     workspaces:
                       type: "boolean"
-                      description: "Null when the setting has never been written for this organisation."
-                      nullable: true
                     configs:
                       type: "boolean"
-                      description: "Null when the setting has never been written for this organisation."
-                      nullable: true
                     guardrails:
                       type: "boolean"
-                      description: "Null when the setting has never been written for this organisation."
-                      nullable: true
                     data_visibility:
                       type: "boolean"
-                      description: "Null when the setting has never been written for this organisation."
-                      nullable: true
                     prompts:
                       type: "boolean"
-                      description: "Null when the setting has never been written for this organisation."
-                      nullable: true
                     workspace_integrations:
                       type: "boolean"
-                      description: "Null when the setting has never been written for this organisation."
-                      nullable: true
                     workspace_mcp_integrations:
                       type: "boolean"
-                      description: "Null when the setting has never been written for this organisation."
-                      nullable: true
                     mcp_servers:
                       type: "boolean"
-                      description: "Null when the setting has never been written for this organisation."
-                      nullable: true
+              minProperties: 1
+              additionalProperties: false
               description: "Any subset of the permission flags below, plus optionally `workspace_overrides`. Send `true` or `false` for each flag you want to change."
             example:
               membersViewApiKeys: true
@@ -19400,6 +19324,8 @@ paths:
                 blockInlineConfig:
                   type: "boolean"
                   description: "Reject requests that pass a config inline instead of referencing a saved config."
+              minProperties: 1
+              additionalProperties: false
             example:
               blockInlineConfig: true
       responses:
@@ -20200,8 +20126,13 @@ paths:
               type: "object"
               properties:
                 user_api_key_count:
-                  type: "integer"
                   description: "Maximum keys per user. `-1` for unlimited, otherwise a positive integer."
+                  oneOf:
+                    - type: "integer"
+                      enum:
+                        - -1
+                    - type: "integer"
+                      minimum: 1
                 user_api_key_ttl:
                   type: "integer"
                   minimum: 0
@@ -20211,19 +20142,28 @@ paths:
                   minimum: 0
                   description: "Maximum key TTL in seconds."
                 user_api_key_rotation_period:
-                  description: "Rotation period in days (1-365). Also accepts `weekly` (7) or `monthly` (30). Send `null` or an empty string to clear."
                   oneOf:
                     - type: "integer"
+                      minimum: 1
+                      maximum: 365
                       nullable: true
                     - type: "string"
+                  description: "Rotation period in days (1-365). Also accepts `weekly` (7) or `monthly` (30). Send `null` or an empty string to clear."
                 user_api_key_auto_create:
                   type: "boolean"
                   description: "Automatically create a user API key for new users."
                 user_api_key_auto_create_scopes:
                   type: "array"
+                  minItems: 1
                   items:
                     type: "string"
-                  description: "Scopes granted to auto-created keys. Must be a non-empty array of valid API key scopes."
+                    enum:
+                      - "completions.write"
+                      - "logs.write"
+                      - "prompts.render"
+                      - "mcp.invoke"
+                      - "agents.invoke"
+                  description: "Scopes granted to auto-created keys. Must be a non-empty array."
                 default_workspace_user_api_key_auto_create:
                   type: "boolean"
                   description: "Default auto-creation setting for new workspaces."
