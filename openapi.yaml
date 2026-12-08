@@ -22747,47 +22747,6 @@ paths:
 
   /api-keys/{id}:
     servers: *ControlPlaneServers
-    get:
-      operationId: ApiKeys_get
-      tags:
-        - Api-Keys
-      summary: Retrieve an API Key
-      description: |
-        Retrieves an API key. The key value is masked unless `reveal=true` is set.
-
-        `reveal=true` returns the raw key only to signed-in users with `update` permission on that key type. Workspace-user keys can be revealed only by their owner. Requests authenticated with an API key or OAuth token, and callers without permission, get the masked value. Each reveal is recorded in the audit logs with the API key ID.
-      parameters:
-        - name: id
-          in: path
-          required: true
-          schema:
-            type: string
-            format: uuid
-        - name: reveal
-          in: query
-          required: false
-          description: Set to `true` to return the raw key instead of the masked value.
-          schema:
-            type: boolean
-            default: false
-      responses:
-        "200":
-          description: OK
-          content:
-            application/json:
-              schema:
-                $ref: "#/components/schemas/ApiKeyObject"
-      x-code-samples:
-        - lang: curl
-          label: Default
-          source: |
-            curl -X GET "https://api.portkey.ai/v1/api-keys/{id}?reveal=true" \
-            -H "x-portkey-api-key: $PORTKEY_API_KEY"
-        - lang: curl
-          label: Self-Hosted
-          source: |
-            curl -X GET "SELF_HOSTED_CONTROL_PLANE_URL/api-keys/{id}?reveal=true" \
-            -H "x-portkey-api-key: $PORTKEY_API_KEY"
     put:
       tags:
         - Api-Keys
@@ -23205,6 +23164,10 @@ paths:
       tags:
         - Api-Keys
       summary: Get API Keys
+      description: |
+        Retrieves an API key. The key value is masked unless `reveal=true` is set.
+
+        `reveal=true` returns the raw key only to signed-in users with `update` permission on that key type. Workspace-user keys can be revealed only by their owner. Requests authenticated with an API key or OAuth token, and callers without permission, get the masked value. Each reveal is recorded in the audit logs with the API key ID.
       parameters:
         - name: id
           in: path
@@ -23212,6 +23175,13 @@ paths:
             type: string
             format: uuid
           required: true
+        - name: reveal
+          in: query
+          required: false
+          description: Set to `true` to return the raw key instead of the masked value.
+          schema:
+            type: boolean
+            default: false
       responses:
         "200":
           description: OK
