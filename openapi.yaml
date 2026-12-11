@@ -35010,6 +35010,7 @@ components:
             example: "foo@bar.com"
         allowed_ips:
           type: array
+          nullable: true
           minItems: 1
           maxItems: 100
           items:
