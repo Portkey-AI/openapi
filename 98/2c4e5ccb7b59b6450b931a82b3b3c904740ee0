@@ -1,0 +1,19 @@
+openapi.yaml
+  s_8ba0b450649ee7::t_a79c7fd50be2a7 17582-17583
+---
+{
+  "schema_version": "authorship/3.0.0",
+  "git_ai_version": "1.6.24",
+  "base_commit_sha": "982c4e5ccb7b59b6450b931a82b3b3c904740ee0",
+  "prompts": {},
+  "sessions": {
+    "s_8ba0b450649ee7": {
+      "agent_id": {
+        "tool": "claude",
+        "id": "881c31cc-c4ee-419b-bbab-402e6b9672ec",
+        "model": "claude-sonnet-5-5"
+      },
+      "human_author": null
+    }
+  }
+}
