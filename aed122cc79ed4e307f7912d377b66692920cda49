@@ -1,0 +1,19 @@
+openapi.yaml
+  s_6f0949b3250c06::t_fb1be23f88e47e 17301-17305,17772-17776,18441-18445,18898-18900,18928-18929,19327-19328,20130-20135,20147-20148,20151,20157,20160-20166
+---
+{
+  "schema_version": "authorship/3.0.0",
+  "git_ai_version": "1.6.24",
+  "base_commit_sha": "aed122cc79ed4e307f7912d377b66692920cda49",
+  "prompts": {},
+  "sessions": {
+    "s_6f0949b3250c06": {
+      "agent_id": {
+        "tool": "claude",
+        "id": "d8d8b7dc-6cf3-4a5b-be29-6379b716a696",
+        "model": "claude-sonnet-5-5"
+      },
+      "human_author": "C Naresh <naresh45.dev@gmail.com>"
+    }
+  }
+}
