@@ -22646,7 +22646,7 @@ paths:
         - Api-Keys
       summary: Get All
       description: |
-        Lists API keys. Key values are always masked in list responses. To get a raw key, call `GET /api-keys/{id}` with `reveal=true`.
+        Lists API keys. Key values are always masked in list responses. To get a raw key, call `POST /api-keys/{id}/reveal`.
       parameters:
         - name: page_size
           in: query
@@ -23165,9 +23165,7 @@ paths:
         - Api-Keys
       summary: Get API Keys
       description: |
-        Retrieves an API key. The key value is masked unless `reveal=true` is set.
-
-        `reveal=true` returns the raw key only to signed-in users with `update` permission on that key type. Workspace-user keys can be revealed only by their owner. Requests authenticated with an API key or OAuth token, and callers without permission, get the masked value. Each reveal is recorded in the audit logs with the API key ID.
+        Retrieves an API key. The key value is always masked. To get the raw key, call `POST /api-keys/{id}/reveal`.
       parameters:
         - name: id
           in: path
@@ -23175,13 +23173,6 @@ paths:
             type: string
             format: uuid
           required: true
-        - name: reveal
-          in: query
-          required: false
-          description: Set to `true` to return the raw key instead of the masked value.
-          schema:
-            type: boolean
-            default: false
       responses:
         "200":
           description: OK
@@ -23487,6 +23478,40 @@ paths:
               -d '{
                 "key_transition_period_ms": 3600000
               }'
+
+  /api-keys/{id}/reveal:
+    servers: *ControlPlaneServers
+    post:
+      tags:
+        - Api-Keys
+      summary: Reveal API Key
+      description: |
+        Returns an API key with its raw, unmasked `key` value. `GET /api-keys/{id}` always returns a masked value.
+
+        Only signed-in users with `update` permission on that key type can reveal a key. Workspace-user keys can be revealed only by their owner. Requests authenticated with an API key or OAuth token are rejected with `403`.
+
+        Each reveal is recorded in the audit logs with the API key ID.
+      parameters:
+        - name: id
+          in: path
+          schema:
+            type: string
+            format: uuid
+          required: true
+      responses:
+        "200":
+          description: OK
+          headers:
+            Content-Type:
+              schema:
+                type: string
+                example: application/json
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/ApiKeyObject"
+        "403":
+          description: The caller is not allowed to reveal this API key.
 
   /policies/usage-limits:
     post:
