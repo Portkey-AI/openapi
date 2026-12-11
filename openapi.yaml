@@ -17579,6 +17579,8 @@ paths:
       summary: Create API Keys
       description: |
         Creates a new API key.
+
+        The `allowed_ips` field (IP/CIDR allowlist) is only supported on organisation service API keys (`type=organisation`, `sub-type=service`). Passing it for any other key type returns a validation error.
       parameters:
         - name: type
           in: path
@@ -34896,6 +34898,15 @@ components:
             type: string
             format: email
             example: "foo@bar.com"
+        allowed_ips:
+          type: array
+          nullable: true
+          minItems: 1
+          maxItems: 100
+          items:
+            type: string
+          description: IP addresses or CIDR ranges allowed to use this API key. Null or omitted means no IP restriction.
+          example: ["203.0.113.10", "198.51.100.0/24"]
         expires_at:
           type: string
           format: date-time
@@ -34997,6 +35008,14 @@ components:
             type: string
             format: email
             example: "foo@bar.com"
+        allowed_ips:
+          type: array
+          minItems: 1
+          maxItems: 100
+          items:
+            type: string
+          description: IP addresses or CIDR ranges (IPv4/IPv6) allowed to use this API key. Only supported on organisation service API keys. Omit or set to null for no IP restriction.
+          example: ["203.0.113.10", "198.51.100.0/24"]
         expires_at:
           type: string
           format: date-time
@@ -35092,6 +35111,15 @@ components:
             type: string
             format: email
             example: "foo@bar.com"
+        allowed_ips:
+          type: array
+          nullable: true
+          minItems: 1
+          maxItems: 100
+          items:
+            type: string
+          description: IP addresses or CIDR ranges (IPv4/IPv6) allowed to use this API key. Only supported on organisation service API keys. Set to null to remove the restriction.
+          example: ["203.0.113.10", "198.51.100.0/24"]
         expires_at:
           type: string
           format: date-time
