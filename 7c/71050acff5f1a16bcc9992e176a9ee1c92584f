@@ -1,0 +1,19 @@
+openapi.yaml
+  s_8ba0b450649ee7::t_4896b7eea97afa 35013
+---
+{
+  "schema_version": "authorship/3.0.0",
+  "git_ai_version": "1.6.24",
+  "base_commit_sha": "7c71050acff5f1a16bcc9992e176a9ee1c92584f",
+  "prompts": {},
+  "sessions": {
+    "s_8ba0b450649ee7": {
+      "agent_id": {
+        "tool": "claude",
+        "id": "881c31cc-c4ee-419b-bbab-402e6b9672ec",
+        "model": "claude-sonnet-5-5"
+      },
+      "human_author": "pbuddharaju <pbuddharaju@paloaltonetworks.com>"
+    }
+  }
+}
